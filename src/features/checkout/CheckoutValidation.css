@@ -1,0 +1,20 @@
+.checkout-field-error {
+  display: block;
+  color: var(--ion-color-danger);
+  white-space: pre-line;
+  padding-block: 0.25rem;
+}
+ion-input[aria-invalid="true"],
+ion-textarea[aria-invalid="true"] {
+  --highlight-color-focused: var(--ion-color-danger);
+  border-bottom: 1px solid var(--ion-color-danger);
+}
+.checkout-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.basket-review textarea[aria-invalid="true"] {
+  border-color: var(--ion-color-danger);
+  outline-color: var(--ion-color-danger);
+}

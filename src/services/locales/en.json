@@ -17,13 +17,11 @@
   "verify_otp": "Verify OTP",
   "mobile_number": "Mobile Number",
   "otp": "OTP",
-
   "home": "Home",
   "primary_navigation": "Primary navigation",
   "cart": "Cart",
   "orders": "Orders",
   "profile": "Profile",
-
   "search_products": "Search products...",
   "all_categories": "All Categories",
   "out_of_stock": "Out of Stock",
@@ -35,7 +33,6 @@
   "price": "Price",
   "total": "Total",
   "subtotal": "Subtotal",
-
   "my_cart": "My Cart",
   "cart_empty": "Your cart is empty",
   "continue_shopping": "Continue Shopping",
@@ -47,7 +44,6 @@
   "cash": "Cash",
   "card": "Card",
   "upi": "UPI",
-
   "my_orders": "My Orders",
   "no_orders": "No orders yet",
   "order_id": "Order ID",
@@ -56,7 +52,6 @@
   "order_total": "Total",
   "view_details": "View Details",
   "cancel_order": "Cancel Order",
-
   "order_status_draft": "Draft",
   "order_status_pending": "Pending",
   "order_status_confirmed": "Confirmed",
@@ -66,7 +61,6 @@
   "order_status_ready": "Ready for Pickup",
   "order_status_completed": "Completed",
   "order_status_cancelled": "Cancelled",
-
   "my_profile": "My Profile",
   "name": "Name",
   "email": "Email",
@@ -75,7 +69,6 @@
   "edit_profile": "Edit Profile",
   "save": "Save",
   "cancel": "Cancel",
-
   "payment_method": "Payment Method",
   "payment_status": "Payment Status",
   "payment_upi": "UPI / QR Code",
@@ -84,7 +77,6 @@
   "i_have_paid": "I Have Paid",
   "payment_pending": "Payment Pending",
   "payment_completed": "Payment Completed",
-
   "place_order": "Place Order",
   "order_placed": "Order Placed Successfully",
   "order_placed_successfully": "Order placed successfully!",
@@ -96,19 +88,16 @@
   "no_results": "No results found",
   "added_to_cart": "Added to cart",
   "low_stock": "Low Stock",
-
   "confirm": "Confirm",
   "yes": "Yes",
   "no": "No",
   "ok": "OK",
   "back": "Back",
-
   "language": "Language",
   "theme": "Theme",
   "light_mode": "Light Mode",
   "dark_mode": "Dark Mode",
   "select_language": "Select Language",
-
   "login_success": "Login successful!",
   "register_success": "Registration successful!",
   "order_cancelled_success": "Order cancelled successfully",
@@ -170,6 +159,7 @@
   "generic_error": "Something went wrong. Please try again.",
   "sync_failed": "Could not sync your cart. Please try again.",
   "clear_cart_failed": "Could not clear your cart on the server.",
+  "checkout_name_min": "Enter a name with at least 2 characters",
   "checkout_identity_required": "Enter your name and a valid 10-digit mobile number",
   "otp_sent": "Verification code sent",
   "phone_verified": "Mobile number verified",
@@ -177,6 +167,9 @@
   "delivery_address_required": "Enter the delivery address",
   "contact_and_verification": "Contact and verification",
   "verification_code": "Verification code",
+  "checkout_field_max": "Use at most {{max}} characters.",
+  "checkout_postal_code_invalid": "Enter a six-digit PIN code.",
+  "grocery_list_invalid": "Enter 1 to 30 grocery items, one per line.",
   "verification_code_required": "Enter the 6-digit verification code",
   "verify_phone": "Verify mobile",
   "send_verification_code": "Send verification code",
@@ -217,5 +210,24 @@
   "browse": "Browse",
   "basket": "Basket",
   "increase_quantity_for": "Increase quantity of {{product}}",
-  "decrease_quantity_for": "Decrease quantity of {{product}}"
+  "decrease_quantity_for": "Decrease quantity of {{product}}",
+  "appearance_label": "Visual style",
+  "appearance_bazaar": "Modern Bazaar",
+  "appearance_classic": "Classic Blue",
+  "appearance_sand": "Warm Sand",
+  "appearance_useShopDefault": "Use shop default",
+  "basket_buy_again": "Buy again",
+  "basket_save": "Save basket",
+  "basket_replace": "Replace saved basket",
+  "basket_load": "Review saved basket",
+  "basket_review_current": "Review today’s prices and availability",
+  "basket_review_failed": "Could not prepare this basket. Try again.",
+  "grocery_list": "Shop from a grocery list",
+  "grocery_list_hint": "Enter up to 30 items, one per line. Use “2 x tea” for two packs.",
+  "grocery_prepare": "Prepare list",
+  "grocery_find": "Find products",
+  "grocery_previous": "Previous item",
+  "grocery_next": "Next item",
+  "grocery_no_matches": "No available match. You can skip this line.",
+  "grocery_review": "Review selected items ({{count}})"
 }

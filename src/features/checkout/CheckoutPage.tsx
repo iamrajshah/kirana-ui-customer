@@ -1,3 +1,4 @@
+import "./CheckoutValidation.css";
 import React, { useEffect, useRef, useState } from "react";
 import {
   IonBackButton,
@@ -33,6 +34,20 @@ import { formatCurrency } from "@utils/currency";
 import { createSingleFlight } from "@utils/singleFlight";
 import { storefrontPath } from "@features/storefront/storefrontPath";
 
+const responseFieldErrors = (error: unknown): Record<string, string> => {
+  const errors = (error as { response?: { data?: { errors?: unknown } } })
+    ?.response?.data?.errors;
+  if (!errors || typeof errors !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(errors).flatMap(([path, details]) => {
+      const messages = Array.isArray(details)
+        ? details.filter((value) => typeof value === "string")
+        : [];
+      return messages.length ? [[path, messages.join("\n")]] : [];
+    }),
+  );
+};
+
 const CheckoutPage: React.FC = () => {
   const { t } = useTranslation();
   const history = useHistory();
@@ -60,6 +75,7 @@ const CheckoutPage: React.FC = () => {
   const [postalCode, setPostalCode] = useState(savedAddress?.postal_code ?? "");
   const [saveAddress, setSaveAddress] = useState(true);
   const [note, setNote] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const otpSubmission = useRef(createSingleFlight());
   const orderSubmission = useRef(createSingleFlight());
@@ -89,9 +105,54 @@ const CheckoutPage: React.FC = () => {
     setPostalCode(address.postal_code ?? "");
   }, [customer]);
 
+  const identityErrors = () => ({
+    ...(name.trim().length < 2 ? { name: t("checkout_name_min") } : {}),
+    ...(name.trim().length > 100
+      ? { name: t("checkout_field_max", { max: 100 }) }
+      : {}),
+    ...(!/^\d{10}$/.test(phone) ? { phone: t("valid_mobile") } : {}),
+  });
+
+  const orderErrors = () => {
+    const fields: Array<[string, string, number]> = [
+      ["customer_note", note, 500],
+    ];
+    const invalid: Record<string, string> = {};
+    if (fulfillment === "DELIVERY") {
+      fields.push(
+        ["address.address_line1", addressLine1, 150],
+        ["address.address_line2", addressLine2, 150],
+        ["address.landmark", landmark, 120],
+        ["address.city", city, 100],
+      );
+      if (addressLine1.trim().length < 3) {
+        invalid["address.address_line1"] = t("delivery_address_required");
+      }
+      if (postalCode.trim() && !/^\d{6}$/.test(postalCode.trim())) {
+        invalid["address.postal_code"] = t("checkout_postal_code_invalid");
+      }
+    }
+    for (const [key, value, max] of fields) {
+      if (value.trim().length > max)
+        invalid[key] = t("checkout_field_max", { max });
+    }
+    return invalid;
+  };
+
+  const clearField = (path: string) => {
+    setErrors((previous) => {
+      if (!previous[path]) return previous;
+      const next = { ...previous };
+      delete next[path];
+      return next;
+    });
+  };
+
   const requestOtp = () =>
     otpSubmission.current.run(async () => {
-      if (!/^\d{10}$/.test(phone) || name.trim().length < 2) {
+      const invalid = identityErrors();
+      setErrors(invalid);
+      if (Object.keys(invalid).length) {
         toast.error(t("checkout_identity_required"));
         return;
       }
@@ -101,8 +162,8 @@ const CheckoutPage: React.FC = () => {
         setOtpRequested(true);
         if (response.data?.debugOtp) setOtp(response.data.debugOtp);
         toast.success(t("otp_sent"));
-      } catch {
-        // The API interceptor presents the server's actionable error message.
+      } catch (cause) {
+        if (mounted.current) setErrors(responseFieldErrors(cause));
       } finally {
         setLoading(false);
       }
@@ -110,10 +171,14 @@ const CheckoutPage: React.FC = () => {
 
   const verifyOtp = () =>
     otpSubmission.current.run(async () => {
-      if (!/^\d{6}$/.test(otp)) {
-        toast.error(t("verification_code_required"));
-        return;
-      }
+      const invalid = {
+        ...identityErrors(),
+        ...(!/^\d{6}$/.test(otp)
+          ? { otp: t("verification_code_required") }
+          : {}),
+      };
+      setErrors(invalid);
+      if (Object.keys(invalid).length) return;
       setLoading(true);
       try {
         const response = await apiService.verifyOtp({
@@ -129,8 +194,8 @@ const CheckoutPage: React.FC = () => {
             : undefined,
         );
         toast.success(t("phone_verified"));
-      } catch {
-        // The API interceptor presents the server's actionable error message.
+      } catch (cause) {
+        if (mounted.current) setErrors(responseFieldErrors(cause));
       } finally {
         setLoading(false);
       }
@@ -142,10 +207,9 @@ const CheckoutPage: React.FC = () => {
         toast.error(t("verify_phone_before_order"));
         return;
       }
-      if (fulfillment === "DELIVERY" && addressLine1.trim().length < 3) {
-        toast.error(t("delivery_address_required"));
-        return;
-      }
+      const invalid = orderErrors();
+      setErrors(invalid);
+      if (Object.keys(invalid).length) return;
       setLoading(true);
       try {
         const response = await apiService.checkout({
@@ -172,8 +236,8 @@ const CheckoutPage: React.FC = () => {
         await clearCart(true);
         toast.success(response.message || t("order_placed_successfully"));
         history.replace(storefrontPath(`/order/${response.data.id}`));
-      } catch {
-        // The API interceptor presents the server's actionable error message.
+      } catch (cause) {
+        if (mounted.current) setErrors(responseFieldErrors(cause));
       } finally {
         if (mounted.current && !leavingCheckout.current) setLoading(false);
       }
@@ -199,36 +263,87 @@ const CheckoutPage: React.FC = () => {
           <IonCardContent>
             <IonList>
               <IonItem>
-                <IonInput
-                  label={t("name")}
-                  labelPlacement="stacked"
-                  value={name}
-                  disabled={isAuthenticated}
-                  onIonInput={(e) => setName(String(e.detail.value ?? ""))}
-                />
+                <div className="checkout-field">
+                  <IonInput
+                    label={t("name")}
+                    labelPlacement="stacked"
+                    value={name}
+                    disabled={isAuthenticated}
+                    onIonInput={(e) => {
+                      setName(String(e.detail.value ?? ""));
+                      clearField("name");
+                    }}
+                    aria-invalid={!!errors["name"]}
+                    aria-describedby={
+                      errors["name"] ? "checkout-name-error" : undefined
+                    }
+                  />
+                  {errors["name"] && (
+                    <small
+                      id="checkout-name-error"
+                      className="checkout-field-error"
+                    >
+                      {errors["name"]}
+                    </small>
+                  )}
+                </div>
               </IonItem>
               <IonItem>
-                <IonInput
-                  label={t("phone")}
-                  labelPlacement="stacked"
-                  inputMode="tel"
-                  maxlength={10}
-                  value={phone}
-                  disabled={isAuthenticated}
-                  onIonInput={(e) => setPhone(String(e.detail.value ?? ""))}
-                />
+                <div className="checkout-field">
+                  <IonInput
+                    label={t("phone")}
+                    labelPlacement="stacked"
+                    inputMode="tel"
+                    maxlength={10}
+                    value={phone}
+                    disabled={isAuthenticated}
+                    onIonInput={(e) => {
+                      setPhone(String(e.detail.value ?? ""));
+                      clearField("phone");
+                    }}
+                    aria-invalid={!!errors["phone"]}
+                    aria-describedby={
+                      errors["phone"] ? "checkout-phone-error" : undefined
+                    }
+                  />
+                  {errors["phone"] && (
+                    <small
+                      id="checkout-phone-error"
+                      className="checkout-field-error"
+                    >
+                      {errors["phone"]}
+                    </small>
+                  )}
+                </div>
               </IonItem>
               {!isAuthenticated && otpRequested && (
                 <IonItem>
-                  <IonInput
-                    label={t("verification_code")}
-                    labelPlacement="stacked"
-                    inputMode="numeric"
-                    autocomplete="one-time-code"
-                    maxlength={6}
-                    value={otp}
-                    onIonInput={(e) => setOtp(String(e.detail.value ?? ""))}
-                  />
+                  <div className="checkout-field">
+                    <IonInput
+                      label={t("verification_code")}
+                      labelPlacement="stacked"
+                      inputMode="numeric"
+                      autocomplete="one-time-code"
+                      maxlength={6}
+                      value={otp}
+                      onIonInput={(e) => {
+                        setOtp(String(e.detail.value ?? ""));
+                        clearField("otp");
+                      }}
+                      aria-invalid={!!errors["otp"]}
+                      aria-describedby={
+                        errors["otp"] ? "checkout-otp-error" : undefined
+                      }
+                    />
+                    {errors["otp"] && (
+                      <small
+                        id="checkout-otp-error"
+                        className="checkout-field-error"
+                      >
+                        {errors["otp"]}
+                      </small>
+                    )}
+                  </div>
                 </IonItem>
               )}
             </IonList>
@@ -270,55 +385,142 @@ const CheckoutPage: React.FC = () => {
             {fulfillment === "DELIVERY" && (
               <IonList>
                 <IonItem>
-                  <IonTextarea
-                    label={t("address")}
-                    labelPlacement="stacked"
-                    autoGrow
-                    value={addressLine1}
-                    onIonInput={(e) =>
-                      setAddressLine1(String(e.detail.value ?? ""))
-                    }
-                  />
+                  <div className="checkout-field">
+                    <IonTextarea
+                      label={t("address")}
+                      labelPlacement="stacked"
+                      autoGrow
+                      value={addressLine1}
+                      onIonInput={(e) => {
+                        setAddressLine1(String(e.detail.value ?? ""));
+                        clearField("address.address_line1");
+                      }}
+                      aria-invalid={!!errors["address.address_line1"]}
+                      aria-describedby={
+                        errors["address.address_line1"]
+                          ? "checkout-addressLine1-error"
+                          : undefined
+                      }
+                    />
+                    {errors["address.address_line1"] && (
+                      <small
+                        id="checkout-addressLine1-error"
+                        className="checkout-field-error"
+                      >
+                        {errors["address.address_line1"]}
+                      </small>
+                    )}
+                  </div>
                 </IonItem>
                 <IonItem>
-                  <IonInput
-                    label={t("address_line_2")}
-                    labelPlacement="stacked"
-                    value={addressLine2}
-                    onIonInput={(e) =>
-                      setAddressLine2(String(e.detail.value ?? ""))
-                    }
-                  />
+                  <div className="checkout-field">
+                    <IonInput
+                      label={t("address_line_2")}
+                      labelPlacement="stacked"
+                      value={addressLine2}
+                      onIonInput={(e) => {
+                        setAddressLine2(String(e.detail.value ?? ""));
+                        clearField("address.address_line2");
+                      }}
+                      aria-invalid={!!errors["address.address_line2"]}
+                      aria-describedby={
+                        errors["address.address_line2"]
+                          ? "checkout-addressLine2-error"
+                          : undefined
+                      }
+                    />
+                    {errors["address.address_line2"] && (
+                      <small
+                        id="checkout-addressLine2-error"
+                        className="checkout-field-error"
+                      >
+                        {errors["address.address_line2"]}
+                      </small>
+                    )}
+                  </div>
                 </IonItem>
                 <IonItem>
-                  <IonInput
-                    label={t("landmark")}
-                    labelPlacement="stacked"
-                    value={landmark}
-                    onIonInput={(e) =>
-                      setLandmark(String(e.detail.value ?? ""))
-                    }
-                  />
+                  <div className="checkout-field">
+                    <IonInput
+                      label={t("landmark")}
+                      labelPlacement="stacked"
+                      value={landmark}
+                      onIonInput={(e) => {
+                        setLandmark(String(e.detail.value ?? ""));
+                        clearField("address.landmark");
+                      }}
+                      aria-invalid={!!errors["address.landmark"]}
+                      aria-describedby={
+                        errors["address.landmark"]
+                          ? "checkout-landmark-error"
+                          : undefined
+                      }
+                    />
+                    {errors["address.landmark"] && (
+                      <small
+                        id="checkout-landmark-error"
+                        className="checkout-field-error"
+                      >
+                        {errors["address.landmark"]}
+                      </small>
+                    )}
+                  </div>
                 </IonItem>
                 <IonItem>
-                  <IonInput
-                    label={t("city")}
-                    labelPlacement="stacked"
-                    value={city}
-                    onIonInput={(e) => setCity(String(e.detail.value ?? ""))}
-                  />
+                  <div className="checkout-field">
+                    <IonInput
+                      label={t("city")}
+                      labelPlacement="stacked"
+                      value={city}
+                      onIonInput={(e) => {
+                        setCity(String(e.detail.value ?? ""));
+                        clearField("address.city");
+                      }}
+                      aria-invalid={!!errors["address.city"]}
+                      aria-describedby={
+                        errors["address.city"]
+                          ? "checkout-city-error"
+                          : undefined
+                      }
+                    />
+                    {errors["address.city"] && (
+                      <small
+                        id="checkout-city-error"
+                        className="checkout-field-error"
+                      >
+                        {errors["address.city"]}
+                      </small>
+                    )}
+                  </div>
                 </IonItem>
                 <IonItem>
-                  <IonInput
-                    label={t("postal_code")}
-                    labelPlacement="stacked"
-                    inputMode="numeric"
-                    maxlength={6}
-                    value={postalCode}
-                    onIonInput={(e) =>
-                      setPostalCode(String(e.detail.value ?? ""))
-                    }
-                  />
+                  <div className="checkout-field">
+                    <IonInput
+                      label={t("postal_code")}
+                      labelPlacement="stacked"
+                      inputMode="numeric"
+                      maxlength={6}
+                      value={postalCode}
+                      onIonInput={(e) => {
+                        setPostalCode(String(e.detail.value ?? ""));
+                        clearField("address.postal_code");
+                      }}
+                      aria-invalid={!!errors["address.postal_code"]}
+                      aria-describedby={
+                        errors["address.postal_code"]
+                          ? "checkout-postalCode-error"
+                          : undefined
+                      }
+                    />
+                    {errors["address.postal_code"] && (
+                      <small
+                        id="checkout-postalCode-error"
+                        className="checkout-field-error"
+                      >
+                        {errors["address.postal_code"]}
+                      </small>
+                    )}
+                  </div>
                 </IonItem>
                 <IonItem>
                   <IonCheckbox
@@ -331,13 +533,30 @@ const CheckoutPage: React.FC = () => {
               </IonList>
             )}
             <IonItem>
-              <IonTextarea
-                label={t("order_note_optional")}
-                labelPlacement="stacked"
-                autoGrow
-                value={note}
-                onIonInput={(e) => setNote(String(e.detail.value ?? ""))}
-              />
+              <div className="checkout-field">
+                <IonTextarea
+                  label={t("order_note_optional")}
+                  labelPlacement="stacked"
+                  autoGrow
+                  value={note}
+                  onIonInput={(e) => {
+                    setNote(String(e.detail.value ?? ""));
+                    clearField("customer_note");
+                  }}
+                  aria-invalid={!!errors["customer_note"]}
+                  aria-describedby={
+                    errors["customer_note"] ? "checkout-note-error" : undefined
+                  }
+                />
+                {errors["customer_note"] && (
+                  <small
+                    id="checkout-note-error"
+                    className="checkout-field-error"
+                  >
+                    {errors["customer_note"]}
+                  </small>
+                )}
+              </div>
             </IonItem>
           </IonCardContent>
         </IonCard>

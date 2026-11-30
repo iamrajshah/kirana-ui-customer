@@ -1,3 +1,4 @@
+import { AppearancePicker } from '../appearance/AppearancePicker';
 import React from "react";
 import {
   IonHeader,
@@ -67,6 +68,7 @@ const AppHeader: React.FC = () => {
           </nav>
 
           <IonButtons className="bazaar-header-actions">
+            <AppearancePicker shopDefault={storefront?.preferences?.visualStyle ?? 'bazaar'} catalogueUrl={`${import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/$/, '') || 'http://localhost:5000'}/api/v1/public/appearance`} labels={{ label:t('appearance_label'), useShopDefault:t('appearance_useShopDefault'), bazaar:t('appearance_bazaar'), classic:t('appearance_classic'), sand:t('appearance_sand') }} />
             <IonSelect
               className="bazaar-language-select"
               interface="popover"

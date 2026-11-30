@@ -17,13 +17,11 @@
   "verify_otp": "OTP ચકાસો",
   "mobile_number": "મોબાઇલ નંબર",
   "otp": "OTP",
-
   "home": "હોમ",
   "primary_navigation": "મુખ્ય નેવિગેશન",
   "cart": "કાર્ટ",
   "orders": "ઓર્ડર",
   "profile": "પ્રોફાઇલ",
-
   "search_products": "ઉત્પાદનો શોધો...",
   "all_categories": "બધી શ્રેણીઓ",
   "out_of_stock": "સ્ટોકમાં નથી",
@@ -35,7 +33,6 @@
   "price": "કિંમત",
   "total": "કુલ",
   "subtotal": "પેટા-કુલ",
-
   "my_cart": "મારી કાર્ટ",
   "cart_empty": "તમારી કાર્ટ ખાલી છે",
   "continue_shopping": "ખરીદી ચાલુ રાખો",
@@ -47,7 +44,6 @@
   "cash": "રોકડ",
   "card": "કાર્ડ",
   "upi": "યુપીઆઈ",
-
   "my_orders": "મારા ઓર્ડર",
   "no_orders": "હજી સુધી કોઈ ઓર્ડર નથી",
   "order_id": "ઓર્ડર ID",
@@ -56,7 +52,6 @@
   "order_total": "કુલ",
   "view_details": "વિગતો જુઓ",
   "cancel_order": "ઓર્ડર રદ કરો",
-
   "order_status_draft": "ડ્રાફ્ટ",
   "order_status_pending": "બાકી",
   "order_status_confirmed": "પક્કું",
@@ -66,7 +61,6 @@
   "order_status_ready": "તૈયાર છે",
   "order_status_completed": "પૂર્ણ થયું",
   "order_status_cancelled": "રદ",
-
   "my_profile": "મારી પ્રોફાઇલ",
   "name": "નામ",
   "email": "ઇમેઇલ",
@@ -75,7 +69,6 @@
   "edit_profile": "પ્રોફાઇલ સંપાદિત કરો",
   "save": "સાચવો",
   "cancel": "રદ કરો",
-
   "payment_method": "ચુકવણીની રીત",
   "payment_status": "ચુકવણીની સ્થિતિ",
   "payment_upi": "UPI / QR કોડ",
@@ -84,7 +77,6 @@
   "i_have_paid": "મેં ચુકવણી કરી છે",
   "payment_pending": "ચુકવણી બાકી",
   "payment_completed": "ચુકવણી પૂર્ણ",
-
   "place_order": "ઓર્ડર આપો",
   "order_placed": "ઓર્ડર સફળતાપૂર્વક આપવામાં આવ્યો",
   "order_placed_successfully": "ઓર્ડર સફળતાપૂર્વક આપ્યો!",
@@ -96,19 +88,16 @@
   "no_results": "કોઈ પરિણામો મળ્યા નથી",
   "added_to_cart": "કાર્ટમાં ઉમેર્યું",
   "low_stock": "ઓછું સ્ટોક",
-
   "confirm": "પુષ્ટિ કરો",
   "yes": "હા",
   "no": "ના",
   "ok": "બરાબર",
   "back": "પાછળ",
-
   "language": "ભાષા",
   "theme": "થીમ",
   "light_mode": "લાઇટ મોડ",
   "dark_mode": "ડાર્ક મોડ",
   "select_language": "ભાષા પસંદ કરો",
-
   "login_success": "લોગિન સફળ!",
   "register_success": "નોંધણી સફળ!",
   "order_cancelled_success": "ઓર્ડર રદ થયો",
@@ -170,6 +159,7 @@
   "generic_error": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
   "sync_failed": "કાર્ટ સિંક થઈ શકી નથી. ફરી પ્રયાસ કરો.",
   "clear_cart_failed": "સર્વર પર કાર્ટ ખાલી થઈ શકી નથી.",
+  "checkout_name_min": "ઓછામાં ઓછા 2 અક્ષરનું નામ દાખલ કરો",
   "checkout_identity_required": "નામ અને માન્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો",
   "otp_sent": "ચકાસણી કોડ મોકલાયો",
   "phone_verified": "મોબાઇલ નંબર ચકાસાયો",
@@ -177,6 +167,9 @@
   "delivery_address_required": "ડિલિવરીનું સરનામું દાખલ કરો",
   "contact_and_verification": "સંપર્ક અને ચકાસણી",
   "verification_code": "ચકાસણી કોડ",
+  "checkout_field_max": "વધુમાં વધુ {{max}} અક્ષરો વાપરો.",
+  "checkout_postal_code_invalid": "છ અંકનો પિન કોડ દાખલ કરો.",
+  "grocery_list_invalid": "દરેક લીટીમાં એક વસ્તુ એમ 1 થી 30 કરિયાણાની વસ્તુઓ દાખલ કરો.",
   "verification_code_required": "6 અંકનો ચકાસણી કોડ દાખલ કરો",
   "verify_phone": "મોબાઇલ ચકાસો",
   "send_verification_code": "ચકાસણી કોડ મોકલો",
@@ -217,5 +210,24 @@
   "browse": "જુઓ",
   "basket": "ટોપલી",
   "increase_quantity_for": "{{product}} ની માત્રા વધારો",
-  "decrease_quantity_for": "{{product}} ની માત્રા ઘટાડો"
+  "decrease_quantity_for": "{{product}} ની માત્રા ઘટાડો",
+  "appearance_label": "દૃશ્ય શૈલી",
+  "appearance_bazaar": "મોડર્ન બજાર",
+  "appearance_classic": "ક્લાસિક વાદળી",
+  "appearance_sand": "હૂંફાળી રેતી",
+  "appearance_useShopDefault": "દુકાનની મૂળ શૈલી",
+  "basket_buy_again": "ફરી ખરીદો",
+  "basket_save": "ટોપલી સાચવો",
+  "basket_replace": "સાચવેલી ટોપલી બદલો",
+  "basket_load": "સાચવેલી ટોપલી જુઓ",
+  "basket_review_current": "આજના ભાવ અને ઉપલબ્ધતા જુઓ",
+  "basket_review_failed": "ટોપલી તૈયાર થઈ શકી નહીં. ફરી પ્રયત્ન કરો.",
+  "grocery_list": "કરિયાણાની યાદીથી ખરીદો",
+  "grocery_list_hint": "દરેક લીટીમાં એક વસ્તુ લખો. મહત્તમ 30. બે પેક માટે “2 x ચા” લખો.",
+  "grocery_prepare": "યાદી તૈયાર કરો",
+  "grocery_find": "ઉત્પાદનો શોધો",
+  "grocery_previous": "અગાઉની વસ્તુ",
+  "grocery_next": "આગળની વસ્તુ",
+  "grocery_no_matches": "ઉપલબ્ધ મેળ મળ્યો નથી. આ લીટી છોડી શકો છો.",
+  "grocery_review": "પસંદ કરેલી વસ્તુઓ જુઓ ({{count}})"
 }

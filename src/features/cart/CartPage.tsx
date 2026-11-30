@@ -1,3 +1,5 @@
+import { GroceryList } from '../basket/GroceryList';
+import { SavedBasket } from '../basket/SavedBasket';
 import React from 'react';
 import { storefrontPath } from '@features/storefront/storefrontPath';
 import {
@@ -44,6 +46,8 @@ const CartPage: React.FC = () => {
           </IonToolbar>
         </IonHeader>
         <IonContent>
+          <SavedBasket />
+          <GroceryList />
           <EmptyState
             icon="🛒"
             message={t('cart_empty')}
@@ -65,6 +69,8 @@ const CartPage: React.FC = () => {
       </IonHeader>
 
       <IonContent>
+        <SavedBasket />
+          <GroceryList />
         <IonList>
           {items.map((item) => (
             <IonItem key={item.variant_id}>
