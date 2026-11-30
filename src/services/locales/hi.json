@@ -17,13 +17,11 @@
   "verify_otp": "OTP वेरीफाई करें",
   "mobile_number": "मोबाइल नंबर",
   "otp": "OTP",
-
   "home": "होम",
   "primary_navigation": "मुख्य नेविगेशन",
   "cart": "कार्ट",
   "orders": "ऑर्डर",
   "profile": "प्रोफाइल",
-
   "search_products": "सामान खोजें...",
   "all_categories": "सभी केटेगरी",
   "out_of_stock": "स्टॉक में नहीं",
@@ -35,7 +33,6 @@
   "price": "कीमत",
   "total": "कुल",
   "subtotal": "उप-योग",
-
   "my_cart": "मेरा कार्ट",
   "cart_empty": "आपका कार्ट खाली है",
   "continue_shopping": "खरीदारी जारी रखें",
@@ -47,7 +44,6 @@
   "cash": "नकद",
   "card": "कार्ड",
   "upi": "यूपीआई",
-
   "my_orders": "मेरे ऑर्डर",
   "no_orders": "अभी कोई ऑर्डर नहीं",
   "order_id": "ऑर्डर ID",
@@ -56,7 +52,6 @@
   "order_total": "कुल",
   "view_details": "विवरण देखें",
   "cancel_order": "ऑर्डर रद्द करें",
-
   "order_status_draft": "ड्राफ्ट",
   "order_status_pending": "लंबित",
   "order_status_confirmed": "पक्का",
@@ -66,7 +61,6 @@
   "order_status_ready": "तैयार है",
   "order_status_completed": "पूरा हुआ",
   "order_status_cancelled": "रद्द",
-
   "my_profile": "मेरी प्रोफाइल",
   "name": "नाम",
   "email": "ईमेल",
@@ -75,7 +69,6 @@
   "edit_profile": "प्रोफाइल बदलें",
   "save": "सेव करें",
   "cancel": "रद्द करें",
-
   "payment_method": "पेमेंट का तरीका",
   "payment_status": "पेमेंट की स्थिति",
   "payment_upi": "UPI / QR Code",
@@ -84,7 +77,6 @@
   "i_have_paid": "मैंने पेमेंट कर दी",
   "payment_pending": "पेमेंट बाकी है",
   "payment_completed": "पेमेंट हो गई",
-
   "place_order": "ऑर्डर करें",
   "order_placed": "ऑर्डर हो गया",
   "order_placed_successfully": "ऑर्डर सफलतापूर्वक हो गया!",
@@ -96,19 +88,16 @@
   "no_results": "कुछ नहीं मिला",
   "added_to_cart": "कार्ट में जोड़ा गया",
   "low_stock": "कम स्टॉक",
-
   "confirm": "पक्का करें",
   "yes": "हां",
   "no": "नहीं",
   "ok": "ठीक है",
   "back": "वापस",
-
   "language": "भाषा",
   "theme": "थीम",
   "light_mode": "लाइट मोड",
   "dark_mode": "डार्क मोड",
   "select_language": "भाषा चुनें",
-
   "login_success": "लॉगिन सफल!",
   "register_success": "पंजीकरण सफल!",
   "order_cancelled_success": "ऑर्डर रद्द हो गया",
@@ -170,6 +159,7 @@
   "generic_error": "कुछ गड़बड़ हुई। फिर कोशिश करें।",
   "sync_failed": "कार्ट सिंक नहीं हुआ। फिर कोशिश करें।",
   "clear_cart_failed": "सर्वर पर कार्ट साफ नहीं हो सका।",
+  "checkout_name_min": "कम से कम 2 अक्षरों का नाम दर्ज करें",
   "checkout_identity_required": "अपना नाम और सही 10 अंकों का मोबाइल नंबर दर्ज करें",
   "otp_sent": "सत्यापन कोड भेज दिया गया",
   "phone_verified": "मोबाइल नंबर सत्यापित",
@@ -177,6 +167,9 @@
   "delivery_address_required": "डिलीवरी पता दर्ज करें",
   "contact_and_verification": "संपर्क और सत्यापन",
   "verification_code": "सत्यापन कोड",
+  "checkout_field_max": "अधिकतम {{max}} अक्षर इस्तेमाल करें।",
+  "checkout_postal_code_invalid": "छह अंकों का पिन कोड दर्ज करें।",
+  "grocery_list_invalid": "1 से 30 किराने के सामान दर्ज करें, हर पंक्ति में एक।",
   "verification_code_required": "6 अंकों का सत्यापन कोड दर्ज करें",
   "verify_phone": "मोबाइल सत्यापित करें",
   "send_verification_code": "सत्यापन कोड भेजें",
@@ -217,5 +210,24 @@
   "browse": "देखें",
   "basket": "टोकरी",
   "increase_quantity_for": "{{product}} की मात्रा बढ़ाएँ",
-  "decrease_quantity_for": "{{product}} की मात्रा घटाएँ"
+  "decrease_quantity_for": "{{product}} की मात्रा घटाएँ",
+  "appearance_label": "दृश्य शैली",
+  "appearance_bazaar": "मॉडर्न बाज़ार",
+  "appearance_classic": "क्लासिक नीला",
+  "appearance_sand": "गर्म रेतीला",
+  "appearance_useShopDefault": "दुकान की डिफ़ॉल्ट शैली",
+  "basket_buy_again": "फिर खरीदें",
+  "basket_save": "टोकरी सहेजें",
+  "basket_replace": "सहेजी गई टोकरी बदलें",
+  "basket_load": "सहेजी गई टोकरी देखें",
+  "basket_review_current": "आज के दाम और उपलब्धता देखें",
+  "basket_review_failed": "टोकरी तैयार नहीं हो सकी। फिर कोशिश करें।",
+  "grocery_list": "किराना सूची से खरीदें",
+  "grocery_list_hint": "हर पंक्ति में एक सामान लिखें। अधिकतम 30। दो पैक के लिए “2 x चाय” लिखें।",
+  "grocery_prepare": "सूची तैयार करें",
+  "grocery_find": "उत्पाद खोजें",
+  "grocery_previous": "पिछला सामान",
+  "grocery_next": "अगला सामान",
+  "grocery_no_matches": "कोई उपलब्ध मिलान नहीं मिला। यह पंक्ति छोड़ सकते हैं।",
+  "grocery_review": "चुने हुए सामान देखें ({{count}})"
 }

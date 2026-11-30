@@ -137,3 +137,28 @@ marketplace hierarchy, tenant branding, benefits, offer rail and richer product
 cards while preserving the original Kirana identity. On 4 November, the mobile
 bottom navigation moved from Ionic tab-selection state to tenant-aware React
 Router links after production browser testing reproduced `selectedTab` errors.
+
+## Coordinated appearance — 30 November 2026 (local, unreleased)
+
+Three shared visual styles: Modern Bazaar (`bazaar`), Classic Blue (`classic`),
+Warm Sand (`sand`). Style is independent of light/dark. The header dropdown
+saves `kirana-visual-style` locally; this is a per-app/browser/device preference,
+not a tenant default or a cross-device preference. Allowed style IDs are bounded;
+API unavailability retains local fallback choices. The public API catalogue is
+`GET /api/v1/public/appearance`, with no credentials, business data or mutation.
+Admin retains its English UI; POS/customer labels use all four supported languages.
+The Admin colour-mode selector offers system/light/dark.
+
+Desktop POS billing reduces ordinary rows to approximately 46px on fine-pointer
+screens >=1000px, targeting 10–15 rows depending on viewport and product wrapping.
+Mobile/tablet touch targets remain unchanged. Styles do not alter authorization,
+financial calculations, catalogue data or customer receipt presets. No database
+migration. Review roadmap: `kirana-context/roadmaps/2026-11-30-product-and-visual-roadmap.md`.
+
+## Local repeat ordering and grocery lists — 30 November 2026
+
+Buy again and saved baskets resolve current catalogue prices and stock before
+any item is added. A saved basket is tied to the shop and browser. Grocery-list
+lines require explicit product and variant selection. Shoppers review and
+confirm before the cart changes. Existing checkout revalidates prices, stock,
+shop and shopper, and handles replay via request keys.

@@ -1,0 +1,46 @@
+.basket-review {
+  margin: 12px 0;
+  color: var(--ion-text-color);
+}
+
+.basket-review ul {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.basket-review li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bazaar-line);
+}
+
+.basket-review label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.basket-review input {
+  accent-color: var(--ion-color-primary);
+}
+
+.basket-review summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+}
+
+.basket-review:has(textarea) > label {
+  display: grid;
+  padding-block: 8px;
+}
+
+.basket-review textarea {
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--kirana-control-radius);
+  border: 1px solid var(--bazaar-line);
+  background: var(--bazaar-surface);
+  color: var(--ion-text-color);
+}

@@ -19,6 +19,7 @@ interface CartState {
     item: Omit<CartItem, "quantity">,
     quantity?: number,
   ) => Promise<void>;
+  addReviewedItems: (items: CartItem[]) => void;
   removeItem: (variant_id: string) => Promise<void>;
   updateQuantity: (variant_id: string, quantity: number) => Promise<void>;
   clearCart: (localOnly?: boolean) => Promise<void>;
@@ -66,6 +67,20 @@ export const useCartStore = create<CartState>((set, get) => {
       // Update UI immediately (optimistic update)
       saveToStorage(newItems);
       set({ items: newItems });
+    },
+
+    addReviewedItems: (reviewed) => {
+      const next = new Map(get().items.map((item) => [item.variant_id, item]));
+      for (const item of reviewed) {
+        const quantity = capToKnownStock(
+          (next.get(item.variant_id)?.quantity ?? 0) + item.quantity,
+          item.max_quantity,
+        );
+        if (quantity > 0) next.set(item.variant_id, { ...item, quantity });
+      }
+      const items = [...next.values()];
+      saveToStorage(items);
+      set({ items });
     },
 
     removeItem: async (variant_id) => {

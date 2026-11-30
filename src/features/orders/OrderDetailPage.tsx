@@ -1,3 +1,4 @@
+import { BasketReview } from '../basket/BasketReview';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { storefrontPath } from "@features/storefront/storefrontPath";
 import {
@@ -212,6 +213,9 @@ const OrderDetailPage: React.FC = () => {
               </section>
             )}
 
+            {order.items?.length > 0 && <div className="ion-padding-horizontal">
+              <BasketReview key={id} entries={order.items.map((item: { product_id: string; variant_id: string; product_name: string; quantity: number | string }) => ({ ...item, quantity: Number(item.quantity) }))} label={t("basket_buy_again")} openCart />
+            </div>}
             {/* Order Items */}
             <IonCard>
               <IonCardHeader>

@@ -180,6 +180,10 @@ async function checkoutRuntime(page: Page, loseFirstResponse = false) {
   });
 
   await page.goto("/shop/shop-2/checkout");
+  const sendCode = page.locator("ion-button:visible").filter({ hasText: "Send verification code" });
+  await sendCode.click();
+  await expect(page.locator('ion-input[label="Name"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('ion-input[label="Phone"]')).toHaveAttribute('aria-invalid', 'true');
   await page
     .locator('ion-input[label="Name"] input')
     .pressSequentially("Browser Customer", { delay: 15 });
@@ -201,6 +205,13 @@ async function checkoutRuntime(page: Page, loseFirstResponse = false) {
   await expect(page.getByText(/verified/i).first()).toBeVisible();
   await page.locator('ion-segment-button[value="DELIVERY"]').click();
   const address = page.locator('ion-textarea[label="Address"] textarea');
+  const postal = page.locator('ion-input[label="PIN code"] input');
+  await postal.pressSequentially("123");
+  await page.locator("ion-button:visible").filter({ hasText: /send order request/i }).first().click();
+  await expect(page.locator('ion-textarea[label="Address"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('ion-input[label="PIN code"]')).toHaveAttribute('aria-invalid', 'true');
+  expect(checkoutRequests).toBe(0);
+  await postal.clear();
   await address.pressSequentially("12 Market Road", { delay: 15 });
   await page
     .locator("ion-input")

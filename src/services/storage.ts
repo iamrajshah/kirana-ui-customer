@@ -125,6 +125,7 @@ export interface StorefrontSelection {
   phone: string | null;
   preferences?: {
     showStockQuantity?: boolean;
+    visualStyle?: string;
   };
 }
 
