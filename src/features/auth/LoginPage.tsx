@@ -74,6 +74,8 @@ const LoginPage: React.FC = () => {
           response.data.tenant,
         );
         toast.success(t("login_success"));
+        history.replace(storefrontPath(fromOrders ? "/orders" : "/home"));
+
       } else {
         setError(response.message || t("login_failed"));
       }

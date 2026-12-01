@@ -27,8 +27,8 @@ test("guest Orders explains sign-in and returns to the same shop after login", a
     page.getByText("Sign in to view your orders from this shop."),
   ).toBeVisible();
 
-  await page.locator('input[type="tel"]').fill("9000000203");
-  await page.locator('input[type="password"]').fill("FixturePassword");
+  await page.locator('input[type="tel"]').pressSequentially("9000000203");
+  await page.locator('input[type="password"]').pressSequentially("FixturePassword");
   await page
     .locator("ion-button:visible")
     .filter({ hasText: /^login$/i })
