@@ -37,6 +37,10 @@ const TabsLayout: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const base = `/shop/${encodeURIComponent(slug)}`;
+  const afterLogin =
+    new URLSearchParams(location.search).get("continue") === "orders"
+      ? `${base}/orders`
+      : `${base}/home`;
 
   const navClassName = (path: string) =>
     `storefront-bottom-nav__item${
@@ -69,20 +73,16 @@ const TabsLayout: React.FC = () => {
           <Route exact path={`${base}/cart`} component={CartPage} />
           <Route exact path={`${base}/checkout`} component={CheckoutPage} />
           <Route exact path={`${base}/login`}>
-            {isAuthenticated ? <Redirect to={`${base}/home`} /> : <LoginPage />}
+            {isAuthenticated ? <Redirect to={afterLogin} /> : <LoginPage />}
           </Route>
           <Route exact path={`${base}/register`}>
-            {isAuthenticated ? (
-              <Redirect to={`${base}/home`} />
-            ) : (
-              <RegisterPage />
-            )}
+            {isAuthenticated ? <Redirect to={afterLogin} /> : <RegisterPage />}
           </Route>
           <Route exact path={`${base}/orders`}>
             {isAuthenticated ? (
               <OrdersPage />
             ) : (
-              <Redirect to={`${base}/home`} />
+              <Redirect to={`${base}/login?continue=orders`} />
             )}
           </Route>
           <Route exact path={`${base}/order/:id`}>
