@@ -15,7 +15,7 @@ import {
   IonToast,
 } from "@ionic/react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useHistory, useLocation } from "react-router-dom";
 import { storefrontPath } from "@features/storefront/storefrontPath";
 import { useAuthStore } from "@store/auth.store";
 import { apiService } from "@services/api";
@@ -24,6 +24,8 @@ import { toast } from "@services/toast";
 const RegisterPage: React.FC = () => {
   const { t } = useTranslation();
   const history = useHistory();
+  const { search } = useLocation();
+  const fromOrders = new URLSearchParams(search).get("continue") === "orders";
   const { login } = useAuthStore();
 
   const [name, setName] = useState("");
@@ -74,7 +76,7 @@ const RegisterPage: React.FC = () => {
         // Auto-login after successful registration
         login(response.data.token, response.data.customer);
         toast.success(t("register_success"));
-        history.replace(storefrontPath("/home"));
+        history.replace(storefrontPath(fromOrders ? "/orders" : "/home"));
       } else {
         setError(response.message || t("registration_failed"));
       }
@@ -175,7 +177,12 @@ const RegisterPage: React.FC = () => {
               <IonButton
                 expand="block"
                 fill="clear"
-                onClick={() => history.push(storefrontPath("/login"))}
+                onClick={() =>
+                  history.push(
+                    storefrontPath("/login") +
+                      (fromOrders ? "?continue=orders" : ""),
+                  )
+                }
                 style={{ marginTop: "8px" }}
               >
                 {t("already_have_account")}

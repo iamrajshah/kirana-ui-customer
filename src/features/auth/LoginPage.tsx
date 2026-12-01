@@ -23,7 +23,7 @@ import {
   contrast,
 } from "ionicons/icons";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useHistory, useLocation } from "react-router-dom";
 import { useAuthStore } from "@store/auth.store";
 import { apiService } from "@services/api";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -33,6 +33,8 @@ import { storageService } from "@services/storage";
 const LoginPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const history = useHistory();
+  const { search } = useLocation();
+  const fromOrders = new URLSearchParams(search).get("continue") === "orders";
   const { login } = useAuthStore();
   const { theme, toggleTheme } = useTheme();
 
@@ -85,6 +87,7 @@ const LoginPage: React.FC = () => {
   return (
     <IonPage>
       <IonContent className="ion-padding">
+        {fromOrders && <p role="status">{t("sign_in_to_view_orders")}</p>}
         <div
           style={{
             display: "flex",
@@ -158,7 +161,7 @@ const LoginPage: React.FC = () => {
                 type="tel"
                 placeholder={t("enter_mobile")}
                 value={phone}
-                onIonChange={(e) => setPhone(e.detail.value || "")}
+                onIonInput={(e) => setPhone(e.detail.value || "")}
                 maxlength={10}
                 style={{ fontSize: "18px", marginBottom: "20px" }}
               />
@@ -167,7 +170,7 @@ const LoginPage: React.FC = () => {
                   type={showPassword ? "text" : "password"}
                   placeholder={t("enter_password")}
                   value={password}
-                  onIonChange={(e) => setPassword(e.detail.value || "")}
+                  onIonInput={(e) => setPassword(e.detail.value || "")}
                   style={{ fontSize: "18px" }}
                 />
                 <IonIcon
@@ -205,7 +208,12 @@ const LoginPage: React.FC = () => {
               <IonButton
                 expand="block"
                 fill="clear"
-                onClick={() => history.push(storefrontPath("/register"))}
+                onClick={() =>
+                  history.push(
+                    storefrontPath("/register") +
+                      (fromOrders ? "?continue=orders" : ""),
+                  )
+                }
                 style={{ marginTop: "8px" }}
               >
                 {t("create_account")}
