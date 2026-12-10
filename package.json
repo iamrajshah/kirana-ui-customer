@@ -8,13 +8,15 @@
     "build": "npm run verify:ionic-runtime && tsc && vite build && node scripts/write-release-manifest.mjs",
     "verify:ionic-runtime": "node scripts/verify-ionic-runtime.mjs",
     "test:demo-assets": "node --test scripts/demo-product-assets.checks.mjs",
-    "test": "node --test scripts/validate-release-config.checks.mjs scripts/demo-product-assets.checks.mjs scripts/ionic-runtime.checks.mjs scripts/verify-ionic-runtime.checks.mjs && vitest run",
+    "test": "npm run test:release && vitest run",
     "test:browser": "playwright test",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,css}\"",
     "ionic:serve": "vite",
-    "ionic:build": "vite build"
+    "ionic:build": "vite build",
+    "test:coverage": "tsc -p tsconfig.tests.json && vitest run --coverage",
+    "test:release": "node --test scripts/validate-release-config.checks.mjs scripts/demo-product-assets.checks.mjs scripts/ionic-runtime.checks.mjs scripts/verify-ionic-runtime.checks.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",
@@ -47,6 +49,7 @@
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

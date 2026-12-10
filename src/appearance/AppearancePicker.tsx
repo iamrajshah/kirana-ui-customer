@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './appearance.css';
 import { VISUAL_STYLES, isStyle, type VisualStyle } from './styles';
-export function AppearancePicker({ labels, catalogueUrl, shopDefault }: { labels: Record<string, string>; catalogueUrl: string; shopDefault?: string }) {
+export function AppearancePicker({ labels, catalogueUrl, shopDefault }: Readonly<{ labels: Record<string, string>; catalogueUrl: string; shopDefault?: string }>) {
   const [style, setStyle] = useState<VisualStyle | null>(() => {
     try { const value = localStorage.getItem('kirana-visual-style'); return isStyle(value) ? value : null; }
     catch { return null; }

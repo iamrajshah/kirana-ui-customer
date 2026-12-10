@@ -5,15 +5,16 @@ test("guest Orders explains sign-in and returns to the same shop after login", a
 }) => {
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
-    const data = path.endsWith("/storefront/shop-2")
-      ? { tenantId: "2", slug: "shop-2", name: "QA Store", preferences: {} }
-      : path.endsWith("/customer-auth/login")
-        ? {
-            token: "qa-order-entry",
-            customer: { id: "20", name: "Browser QA", phone: "9000000203" },
-            tenant: { id: "2", name: "QA Store" },
-          }
-        : [];
+    let data: unknown = [];
+    if (path.endsWith("/storefront/shop-2")) {
+      data = { tenantId: "2", slug: "shop-2", name: "QA Store", preferences: {} };
+    } else if (path.endsWith("/customer-auth/login")) {
+      data = {
+        token: "qa-order-entry",
+        customer: { id: "20", name: "Browser QA", phone: "9000000203" },
+        tenant: { id: "2", name: "QA Store" },
+      };
+    }
     await route.fulfill({ json: { success: true, data } });
   });
 
@@ -39,9 +40,12 @@ test("guest Orders explains sign-in and returns to the same shop after login", a
 test("a bare shop link opens the canonical tenant catalogue", async ({ page }) => {
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
-    const data = path === "/api/v1/storefront/shop-2"
-      ? { tenantId: "2", slug: "shop-2", name: "Fixture Grocer", preferences: {} }
-      : path === "/api/v1/catalog/products" ? { products: [] } : [];
+    let data: unknown = [];
+    if (path === "/api/v1/storefront/shop-2") {
+      data = { tenantId: "2", slug: "shop-2", name: "Fixture Grocer", preferences: {} };
+    } else if (path === "/api/v1/catalog/products") {
+      data = { products: [] };
+    }
     return route.fulfill({ json: { success: true, data } });
   });
   await page.goto("/shop/Shop-2/");

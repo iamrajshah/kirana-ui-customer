@@ -12,7 +12,7 @@ export function SavedBasket() {
   return <ShopBasket key={tenantId} storageKey={`kirana-saved-basket:${tenantId}`} />;
 }
 
-function ShopBasket({ storageKey }: { storageKey: string }) {
+function ShopBasket({ storageKey }: Readonly<{ storageKey: string }>) {
   const { t } = useTranslation();
   const items = useCartStore((state) => state.items);
   const [error, setError] = useState(false);

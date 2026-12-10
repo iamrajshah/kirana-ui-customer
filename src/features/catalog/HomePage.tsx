@@ -353,7 +353,7 @@ const HomePage: React.FC = () => {
             </section>
           )}
 
-          {loading ? (
+          {loading && (
             <div
               style={{
                 display: "flex",
@@ -363,14 +363,16 @@ const HomePage: React.FC = () => {
             >
               <IonSpinner />
             </div>
-          ) : visibleProducts.length === 0 ? (
+          )}
+          {!loading && visibleProducts.length === 0 && (
             <EmptyState
               icon="📦"
               message={
                 searchQuery ? t("no_results") : t("no_products_available")
               }
             />
-          ) : (
+          )}
+          {!loading && visibleProducts.length > 0 && (
             <section
               className="storefront-products"
               aria-label={t("shop_products")}

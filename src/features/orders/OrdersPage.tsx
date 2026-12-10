@@ -90,7 +90,7 @@ const OrdersPage: React.FC = () => {
           <IonRefresherContent />
         </IonRefresher>
 
-        {loading ? (
+        {loading && (
           <div
             style={{
               display: "flex",
@@ -100,22 +100,22 @@ const OrdersPage: React.FC = () => {
           >
             <IonSpinner />
           </div>
-        ) : orders.length === 0 ? (
+        )}
+        {!loading && orders.length === 0 && (
           <EmptyState
             icon="📋"
             message={t("no_orders")}
             actionLabel={t("continue_shopping")}
             onAction={() => navigate(storefrontPath("/home"))}
           />
-        ) : (
+        )}
+        {!loading && orders.length > 0 && (
           <IonList>
             {orders.map((order) => (
               <IonItem
                 key={order.id}
                 button
-                onClick={() =>
-                  navigate(storefrontPath(`/order/${order.id}`))
-                }
+                onClick={() => navigate(storefrontPath(`/order/${order.id}`))}
               >
                 <IonLabel>
                   <h2 style={{ fontWeight: "bold" }}>

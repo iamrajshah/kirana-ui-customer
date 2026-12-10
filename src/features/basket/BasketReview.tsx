@@ -10,11 +10,11 @@ import { formatCurrency } from '@utils/currency';
 import { reviewBasket, type BasketReference } from './resolveBasket';
 import './basketReview.css';
 
-export function BasketReview({ entries, label, openCart = false }: {
+export function BasketReview({ entries, label, openCart = false }: Readonly<{
   entries: BasketReference[];
   label: string;
   openCart?: boolean;
-}) {
+}>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const add = useCartStore((state) => state.addReviewedItems);
