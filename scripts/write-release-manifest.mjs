@@ -4,7 +4,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const revision =
   process.env.CF_PAGES_COMMIT_SHA ||
   process.env.GITHUB_SHA ||
-  execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  execFileSync(
+    process.platform === "win32" ? "C:\\Program Files\\Git\\cmd\\git.exe" : "/usr/bin/git",
+    ["rev-parse", "HEAD"],
+    { encoding: "utf8" },
+  ).trim();
 
 mkdirSync("dist", { recursive: true });
 writeFileSync(

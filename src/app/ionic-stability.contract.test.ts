@@ -37,7 +37,7 @@ describe("Ionic storefront stability contracts", () => {
     expect(source).toContain("leavingCheckout.current = true");
     expect(source).toContain("if (items.length === 0) return null");
     expect(source).not.toMatch(
-      /if \(items\.length === 0\)[^{]*\{[^}]*history\.replace/s,
+      /if \(items\.length === 0\)[^{]*\{[^}]*navigate\(/s,
     );
   });
 });

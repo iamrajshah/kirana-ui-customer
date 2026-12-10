@@ -15,7 +15,7 @@ import {
   IonToast,
 } from "@ionic/react";
 import { useTranslation } from "react-i18next";
-import { useHistory, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { storefrontPath } from "@features/storefront/storefrontPath";
 import { useAuthStore } from "@store/auth.store";
 import { apiService } from "@services/api";
@@ -23,7 +23,7 @@ import { toast } from "@services/toast";
 
 const RegisterPage: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { search } = useLocation();
   const fromOrders = new URLSearchParams(search).get("continue") === "orders";
   const { login } = useAuthStore();
@@ -48,7 +48,9 @@ const RegisterPage: React.FC = () => {
       return;
     }
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const [mailbox, domain, extra] = email.split("@");
+    const dot = domain?.indexOf(".", 1) ?? -1;
+    if (email && (!mailbox || !domain || extra !== undefined || /\s/.test(email) || dot < 0 || dot === domain.length - 1)) {
       setError(t("valid_email"));
       return;
     }
@@ -76,7 +78,7 @@ const RegisterPage: React.FC = () => {
         // Auto-login after successful registration
         login(response.data.token, response.data.customer);
         toast.success(t("register_success"));
-        history.replace(storefrontPath(fromOrders ? "/orders" : "/home"));
+        navigate(storefrontPath(fromOrders ? "/orders" : "/home"), { replace: true });
       } else {
         setError(response.message || t("registration_failed"));
       }
@@ -178,7 +180,7 @@ const RegisterPage: React.FC = () => {
                 expand="block"
                 fill="clear"
                 onClick={() =>
-                  history.push(
+                  navigate(
                     storefrontPath("/login") +
                       (fromOrders ? "?continue=orders" : ""),
                   )

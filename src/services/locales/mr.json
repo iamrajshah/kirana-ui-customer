@@ -132,6 +132,7 @@
   "benefit_pickup_delivery": "पिकअप किंवा डिलिव्हरी",
   "everyday_essentials": "रोजच्या गरजेच्या वस्तू",
   "shop_products": "दुकानातील उत्पादने",
+  "load_more_products": "आणखी उत्पादने पहा",
   "product_count": "{{count}} उत्पादने",
   "show_all_products": "सर्व उत्पादने दाखवा",
   "view_offers": "आजच्या ऑफर्स पहा ({{count}})",

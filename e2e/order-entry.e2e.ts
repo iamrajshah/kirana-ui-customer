@@ -35,3 +35,44 @@ test("guest Orders explains sign-in and returns to the same shop after login", a
     .click();
   await expect(page).toHaveURL(/\/shop\/shop-2\/orders$/);
 });
+
+test("a bare shop link opens the canonical tenant catalogue", async ({ page }) => {
+  await page.route("**/api/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const data = path === "/api/v1/storefront/shop-2"
+      ? { tenantId: "2", slug: "shop-2", name: "Fixture Grocer", preferences: {} }
+      : path === "/api/v1/catalog/products" ? { products: [] } : [];
+    return route.fulfill({ json: { success: true, data } });
+  });
+  await page.goto("/shop/Shop-2/");
+  await expect(page).toHaveURL(/\/shop\/shop-2\/home$/);
+  await expect(page.getByText("Fixture Grocer").first()).toBeVisible();
+});
+
+test("catalogue card separates product navigation from its quantity controls", async ({ page }) => {
+  const product = {
+    id: "41", name: "Fixture Dal", variants: [
+      { id: "410", size: "1 kg", selling_price: 80, in_stock: true, quantity: 8 },
+    ],
+  };
+  await page.route("**/api/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    let data: unknown = [];
+    if (path === "/api/v1/storefront/shop-2") data = { tenantId: "2", slug: "shop-2", name: "Fixture Grocer", preferences: {} };
+    if (path === "/api/v1/catalog/products") data = { products: [product], pagination: { total: 1 } };
+    if (path === "/api/v1/catalog/products/41") data = product;
+    return route.fulfill({ json: { success: true, data } });
+  });
+  await page.goto("/shop/shop-2/home");
+  const card = page.locator(".storefront-product-card").filter({ hasText: "Fixture Dal" });
+  await card.locator(".storefront-product-card__add").click();
+  await card.locator(".storefront-product-card__stepper-button").last().click();
+  await expect(card.locator(".storefront-product-card__stepper > span")).toHaveText("2");
+  await card.locator(".storefront-product-card__stepper-button").first().click();
+  await expect(card.locator(".storefront-product-card__stepper > span")).toHaveText("1");
+  await expect(page).toHaveURL(/\/shop\/shop-2\/home$/);
+  const details = card.getByRole("button", { name: /view details.*fixture dal/i });
+  await details.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/shop\/shop-2\/product\/41$/);
+});

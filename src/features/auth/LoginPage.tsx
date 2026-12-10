@@ -23,7 +23,7 @@ import {
   contrast,
 } from "ionicons/icons";
 import { useTranslation } from "react-i18next";
-import { useHistory, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "@store/auth.store";
 import { apiService } from "@services/api";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -32,7 +32,7 @@ import { storageService } from "@services/storage";
 
 const LoginPage: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { search } = useLocation();
   const fromOrders = new URLSearchParams(search).get("continue") === "orders";
   const { login } = useAuthStore();
@@ -74,7 +74,7 @@ const LoginPage: React.FC = () => {
           response.data.tenant,
         );
         toast.success(t("login_success"));
-        history.replace(storefrontPath(fromOrders ? "/orders" : "/home"));
+        navigate(storefrontPath(fromOrders ? "/orders" : "/home"), { replace: true });
 
       } else {
         setError(response.message || t("login_failed"));
@@ -211,7 +211,7 @@ const LoginPage: React.FC = () => {
                 expand="block"
                 fill="clear"
                 onClick={() =>
-                  history.push(
+                  navigate(
                     storefrontPath("/register") +
                       (fromOrders ? "?continue=orders" : ""),
                   )

@@ -182,13 +182,13 @@ async function checkoutRuntime(page: Page, loseFirstResponse = false) {
   await page.goto("/shop/shop-2/checkout");
   const sendCode = page.locator("ion-button:visible").filter({ hasText: "Send verification code" });
   await sendCode.click();
-  await expect(page.locator('ion-input[label="Name"]')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('ion-input[label="Phone"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole("textbox", { name: "Phone", exact: true })).toHaveAttribute('aria-invalid', 'true');
   await page
-    .locator('ion-input[label="Name"] input')
+    .getByRole("textbox", { name: "Name", exact: true })
     .pressSequentially("Browser Customer", { delay: 15 });
   await page
-    .locator('ion-input[label="Phone"] input')
+    .getByRole("textbox", { name: "Phone", exact: true })
     .pressSequentially("9000000203", { delay: 15 });
   await page
     .locator("ion-button:visible")
@@ -196,32 +196,28 @@ async function checkoutRuntime(page: Page, loseFirstResponse = false) {
     .click();
   await expect(page.locator(".storefront-toast--success")).toBeVisible();
   await page
-    .locator('ion-input[label="Verification code"] input')
+    .getByRole("textbox", { name: "Verification code", exact: true })
     .pressSequentially("123456", { delay: 15 });
   await page
     .locator("ion-button:visible")
     .filter({ hasText: "Verify mobile" })
     .click();
   await expect(page.getByText(/verified/i).first()).toBeVisible();
-  await page.locator('ion-segment-button[value="DELIVERY"]').click();
-  const address = page.locator('ion-textarea[label="Address"] textarea');
-  const postal = page.locator('ion-input[label="PIN code"] input');
+  await page.locator("ion-segment-button").filter({ hasText: "Home delivery" }).click();
+  const address = page.getByRole("textbox", { name: "Address", exact: true });
+  const postal = page.getByRole("textbox", { name: "PIN code", exact: true });
   await postal.pressSequentially("123");
   await page.locator("ion-button:visible").filter({ hasText: /send order request/i }).first().click();
-  await expect(page.locator('ion-textarea[label="Address"]')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('ion-input[label="PIN code"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole("textbox", { name: "Address", exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole("textbox", { name: "PIN code", exact: true })).toHaveAttribute('aria-invalid', 'true');
   expect(checkoutRequests).toBe(0);
   await postal.clear();
   await address.pressSequentially("12 Market Road", { delay: 15 });
   await page
-    .locator("ion-input")
-    .filter({ hasText: /city/i })
-    .locator("input")
+    .getByRole("textbox", { name: "City", exact: true })
     .pressSequentially("Mumbai", { delay: 15 });
   await page
-    .locator("ion-input")
-    .filter({ hasText: "PIN code" })
-    .locator("input")
+    .getByRole("textbox", { name: "PIN code", exact: true })
     .pressSequentially("400001", { delay: 15 });
   await page
     .locator("ion-textarea")
@@ -244,8 +240,8 @@ async function checkoutRuntime(page: Page, loseFirstResponse = false) {
 
   await submit.click();
   if (loseFirstResponse) {
-    await expect(page.locator(".storefront-toast--error")).toBeVisible();
-    await expect(submit).toBeEnabled();
+    await expect(page.locator(".storefront-toast--error")).toContainText(/network error/i);
+    await expect(page.getByRole("button", { name: /send order request/i })).toBeEnabled();
     await submit.click();
   }
   await expect(page).toHaveURL(/\/shop\/shop-2\/order\/999$/);

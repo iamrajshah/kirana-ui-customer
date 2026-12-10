@@ -81,55 +81,50 @@ const ProductCard: React.FC<ProductCardProps> = ({
     stockQuantity > 0 &&
     stockQuantity <= 10;
 
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const addCurrentVariant = () =>
+    addItem({
+      variant_id: variant.id,
+      product_id: product.id,
+      product_name: product.name,
+      brand: variant.brand || product.brand || "",
+      unit: variant.unit || variant.size,
+      price: variant.selling_price,
+      image_url: variant.image_url || product.image_url,
+      max_quantity: publicStockLimit,
+    });
+
+  const handleAddToCart = () => {
     if (!isOutOfStock) {
-      addItem({
-        variant_id: variant.id,
-        product_id: product.id,
-        product_name: product.name,
-        brand: variant.brand || product.brand || "",
-        unit: variant.unit || variant.size,
-        price: variant.selling_price,
-        image_url: variant.image_url || product.image_url,
-        max_quantity: publicStockLimit,
-      });
+      void addCurrentVariant();
       toast.success(t("added_to_cart") || "Added to cart");
     }
   };
 
-  const handleIncrement = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (publicStockLimit === undefined || cartQuantity < publicStockLimit) {
-      updateQuantity(variant.id, cartQuantity + 1);
+  const handleIncrement = () => {
+    if (
+      !isOutOfStock &&
+      (publicStockLimit === undefined || cartQuantity < publicStockLimit)
+    ) {
+      void addCurrentVariant();
     }
   };
 
-  const handleDecrement = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDecrement = () => {
     if (cartQuantity > 0) {
       updateQuantity(variant.id, cartQuantity - 1);
     }
   };
 
-  const openProduct = () => onProductClick?.(product.id);
-
-  const handleCardKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    openProduct();
-  };
-
   return (
-    <IonCard
-      className="storefront-product-card"
-      onClick={openProduct}
-      onKeyDown={handleCardKeyDown}
-      role="button"
-      tabIndex={0}
-      aria-label={`${t("view_details")}: ${product.name}`}
-    >
+    <IonCard className="storefront-product-card">
+      {onProductClick && (
+        <button
+          type="button"
+          className="storefront-product-card__open"
+          aria-label={`${t("view_details")}: ${product.name}`}
+          onClick={() => onProductClick(product.id)}
+        />
+      )}
       <div className="storefront-product-card__media">
         <ImageWithFallback
           src={product.image_url || variant.image_url}
@@ -176,10 +171,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           {cartQuantity > 0 ? (
-            <div
-              className="storefront-product-card__stepper"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="storefront-product-card__stepper">
               <IonButton
                 fill="clear"
                 size="small"

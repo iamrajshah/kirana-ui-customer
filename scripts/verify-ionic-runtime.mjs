@@ -1,9 +1,9 @@
 import { readFile, realpath } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { createRequire, findPackageJSON } from "node:module";
 import { dirname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const compatibleStencilVersion = "4.12.2";
+export const compatibleStencilVersion = "4.45.6";
 
 export async function verifyInstalledIonicRuntime(projectRoot = process.cwd()) {
   const projectRequire = createRequire(resolve(projectRoot, "package.json"));
@@ -14,9 +14,8 @@ export async function verifyInstalledIonicRuntime(projectRoot = process.cwd()) {
   const corePackage = await realpath(
     reactRequire.resolve("@ionic/core/package.json"),
   );
-  const coreRequire = createRequire(corePackage);
   const iconsPackage = await realpath(
-    coreRequire.resolve("ionicons/package.json"),
+    findPackageJSON("ionicons", pathToFileURL(corePackage)),
   );
   const results = [];
 
@@ -26,7 +25,7 @@ export async function verifyInstalledIonicRuntime(projectRoot = process.cwd()) {
   ]) {
     const dependencyRequire = createRequire(packageFile);
     const runtimePackage = await realpath(
-      dependencyRequire.resolve("@stencil/core/package.json"),
+      findPackageJSON("@stencil/core", pathToFileURL(packageFile)),
     );
     const runtimeEntry = await realpath(
       dependencyRequire.resolve("@stencil/core/internal/client"),
@@ -38,7 +37,7 @@ export async function verifyInstalledIonicRuntime(projectRoot = process.cwd()) {
       entryRelative.startsWith("..")
     ) {
       throw new Error(
-        `${name} resolves Stencil ${metadata.version}; Ionic 7 requires ${compatibleStencilVersion}. Run npm ci before building. Do not deploy an older dist directory.`,
+        `${name} resolves Stencil ${metadata.version}; this storefront requires ${compatibleStencilVersion}. Run npm ci before building. Do not deploy an older dist directory.`,
       );
     }
     results.push({ consumer: name, runtimeVersion: metadata.version });

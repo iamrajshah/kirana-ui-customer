@@ -19,7 +19,7 @@ import {
 } from '@ionic/react';
 import { trash } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useCartStore } from '@store/cart.store';
 import QuantitySelector from '@components/QuantitySelector';
 import ImageWithFallback from '@components/ImageWithFallback';
@@ -29,12 +29,12 @@ import { formatCurrency } from '@utils/currency';
 
 const CartPage: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { items, removeItem, updateQuantity, getTotal } = useCartStore();
 
   const handleCheckout = () => {
     // Navigate to checkout flow
-    history.push(storefrontPath('/checkout'));
+    navigate(storefrontPath('/checkout'));
   };
 
   if (items.length === 0) {
@@ -52,7 +52,7 @@ const CartPage: React.FC = () => {
             icon="🛒"
             message={t('cart_empty')}
             actionLabel={t('continue_shopping')}
-            onAction={() => history.push(storefrontPath('/home'))}
+            onAction={() => navigate(storefrontPath('/home'))}
           />
         </IonContent>
       </IonPage>
