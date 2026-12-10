@@ -41,11 +41,9 @@ for (const theme of ["light", "dark"]) {
       });
       await page.route("**/api/v1/**", (route) => {
         const pathname = new URL(route.request().url()).pathname;
-        const data = pathname.endsWith("/storefront/shop-2")
-          ? shop
-          : pathname.endsWith("/catalog/products")
-            ? { products: [] }
-            : [];
+        let data: unknown = [];
+        if (pathname.endsWith("/storefront/shop-2")) data = shop;
+        if (pathname.endsWith("/catalog/products")) data = { products: [] };
         return route.fulfill({
           status: 200,
           contentType: "application/json",

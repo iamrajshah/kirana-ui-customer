@@ -29,17 +29,22 @@ interface ProductVariant extends StorefrontStockVariant {
   unit?: string;
   size?: string;
   image_url?: string;
+  packaging?: string;
+  sku?: string;
+  gst_percent?: number;
+}
+
+export interface CatalogProduct {
+  id: string;
+  name: string;
+  brand?: string;
+  image_url?: string;
+  variants?: ProductVariant[];
+  product_variants?: ProductVariant[];
 }
 
 interface ProductCardProps {
-  product: {
-    id: string;
-    name: string;
-    brand?: string;
-    image_url?: string;
-    variants?: ProductVariant[];
-    product_variants?: ProductVariant[];
-  };
+  product: CatalogProduct;
   onProductClick?: (productId: string) => void;
 }
 

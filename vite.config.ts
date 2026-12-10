@@ -1,4 +1,5 @@
-import { defineConfig, loadEnv } from 'vite';
+import { loadEnv } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { validateProductionApiBaseUrl } from './scripts/validate-release-config.mjs';
@@ -23,6 +24,16 @@ export default defineConfig(({ mode }) => {
         '@utils': path.resolve(import.meta.dirname, './src/utils'),
         '@theme': path.resolve(import.meta.dirname, './src/theme'),
         '@assets': path.resolve(import.meta.dirname, './src/assets'),
+      },
+    },
+    test: {
+      coverage: {
+        provider: 'v8',
+        reportOnFailure: true,
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['**/*.d.ts', '**/*.test.{ts,tsx}'],
+        reporter: ['text-summary', 'json-summary', 'lcov', 'json'],
+        thresholds: { statements: 90, lines: 90, functions: 90, branches: 90 },
       },
     },
     server: {

@@ -35,6 +35,12 @@ import {
   getOrderStatusTranslationKey,
 } from "./orderStatus";
 
+function invoiceStatusColor(status: string) {
+  if (status === "PAID") return "success";
+  if (status === "CANCELLED") return "danger";
+  return "warning";
+}
+
 const OrderDetailPage: React.FC = () => {
   const { t } = useTranslation();
   const { id = "" } = useParams<"id">();
@@ -335,11 +341,7 @@ const OrderDetailPage: React.FC = () => {
                       </p>
                       <IonBadge
                         color={
-                          order.invoice_status === "PAID"
-                            ? "success"
-                            : order.invoice_status === "CANCELLED"
-                              ? "danger"
-                              : "warning"
+                          invoiceStatusColor(order.invoice_status)
                         }
                       >
                         {order.invoice_status}

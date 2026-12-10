@@ -246,14 +246,13 @@ async function checkoutRuntime(page: Page, loseFirstResponse = false) {
   }
   await expect(page).toHaveURL(/\/shop\/shop-2\/order\/999$/);
   await expect(page.getByText("Order ID: #999", { exact: true })).toBeVisible();
-  await page.waitForTimeout(500);
+  await expect(page.locator(".storefront-toast--success")).toBeVisible();
 
   expect(checkoutRequests).toBe(loseFirstResponse ? 2 : 1);
   expect(
     checkoutKeys.every((key) => typeof key === "string" && key.length >= 8),
   ).toBe(true);
   expect(new Set(checkoutKeys).size).toBe(1);
-  await expect(page.locator(".storefront-toast--success")).toBeVisible();
   const basket = page.locator('nav.storefront-bottom-nav a[href$="/cart"]');
   if (await basket.isVisible()) {
     await basket.click();
