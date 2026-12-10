@@ -4,8 +4,8 @@
   white-space: pre-line;
   padding-block: 0.25rem;
 }
-ion-input[aria-invalid="true"],
-ion-textarea[aria-invalid="true"] {
+ion-input.ion-invalid,
+ion-textarea.ion-invalid {
   --highlight-color-focused: var(--ion-color-danger);
   border-bottom: 1px solid var(--ion-color-danger);
 }

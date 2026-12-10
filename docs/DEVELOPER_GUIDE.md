@@ -63,7 +63,7 @@ VITE_API_BASE_URL=https://api.example npm run build
 npm run test:browser
 ```
 
-Ionic 7's compiled watcher metadata requires Stencil `4.12.2` in this project.
+Use Node 26.15.0 (`nvm use`). Ionic 9 and Ionicons 8 share the pinned Stencil `4.45.6` runtime.
 The build verifies the runtime actually resolved from the real Ionic and
 Ionicons package locations, including nested and linked dependencies. A correct
 override/lockfile alone does not prove that an existing `node_modules` directory

@@ -10,7 +10,7 @@ import {
   IonButton,
   IonSpinner,
 } from "@ionic/react";
-import { useHistory, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { apiService } from "@services/api";
 import { useCartStore } from "@store/cart.store";
@@ -30,15 +30,15 @@ import {
 
 const ProductDetailPage: React.FC = () => {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
-  const history = useHistory();
+  const { id = "" } = useParams<"id">();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const { addItem } = useCartStore();
 
   useEffect(() => {
-    loadProduct();
+    void loadProduct();
   }, [id]);
 
   const loadProduct = async () => {
@@ -288,7 +288,7 @@ const ProductDetailPage: React.FC = () => {
                             key={recommended.id}
                             product={recommended}
                             onProductClick={(productId) =>
-                              history.push(
+                              navigate(
                                 storefrontPath(`/product/${productId}`),
                               )
                             }

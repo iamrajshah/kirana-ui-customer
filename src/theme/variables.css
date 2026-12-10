@@ -207,6 +207,24 @@ body {
     transform 160ms ease,
     box-shadow 160ms ease;
 }
+.storefront-product-card__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.storefront-product-card__open:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: -3px;
+}
+.storefront-product-card__add,
+.storefront-product-card__stepper {
+  position: relative;
+  z-index: 2;
+}
 .storefront-product-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 13px 34px rgba(20, 72, 57, 0.14);

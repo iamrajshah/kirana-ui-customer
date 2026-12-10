@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { IonApp, IonRouterOutlet } from '@ionic/react';
+import { IonApp } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import AppRoutes from './routes';
 import { ToastContainer } from '../components/ToastContainer';
@@ -22,9 +22,7 @@ const App: React.FC = () => {
     <ThemeProvider>
       <IonApp>
         <IonReactRouter>
-          <IonRouterOutlet>
-            <AppRoutes />
-          </IonRouterOutlet>
+          <AppRoutes />
         </IonReactRouter>
         <ToastContainer />
       </IonApp>

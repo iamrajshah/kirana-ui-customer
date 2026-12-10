@@ -43,7 +43,7 @@ export const demoProductAssetSlug = (value) =>
     .toLowerCase()
     .replace(/&/g, "-and-")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-|-$/g, "");
 
 export const demoProductAssetFilename = ({ sku, name }) =>
   `${sku.trim().toLowerCase()}--${demoProductAssetSlug(name)}.svg`;

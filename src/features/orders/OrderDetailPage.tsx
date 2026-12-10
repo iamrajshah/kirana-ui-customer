@@ -37,7 +37,7 @@ import {
 
 const OrderDetailPage: React.FC = () => {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
+  const { id = "" } = useParams<"id">();
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const activePage = useRef(true);

@@ -15,7 +15,7 @@ import {
   RefresherEventDetail,
 } from "@ionic/react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { storefrontPath } from "@features/storefront/storefrontPath";
 import { apiService } from "@services/api";
 import EmptyState from "@components/EmptyState";
@@ -30,7 +30,7 @@ import {
 
 const OrdersPage: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const activePage = useRef(true);
@@ -105,7 +105,7 @@ const OrdersPage: React.FC = () => {
             icon="📋"
             message={t("no_orders")}
             actionLabel={t("continue_shopping")}
-            onAction={() => history.push(storefrontPath("/home"))}
+            onAction={() => navigate(storefrontPath("/home"))}
           />
         ) : (
           <IonList>
@@ -114,7 +114,7 @@ const OrdersPage: React.FC = () => {
                 key={order.id}
                 button
                 onClick={() =>
-                  history.push(storefrontPath(`/order/${order.id}`))
+                  navigate(storefrontPath(`/order/${order.id}`))
                 }
               >
                 <IonLabel>

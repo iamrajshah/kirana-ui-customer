@@ -28,11 +28,11 @@ async function fixture(run) {
   const root = await mkdtemp(join(tmpdir(), "kirana-ionic-runtime-"));
   try {
     await writeFile(join(root, "package.json"), "{}");
-    await packageAt(root, "@ionic/react", "7.8.6");
-    const core = await packageAt(root, "@ionic/core", "7.8.6");
-    const icons = await packageAt(root, "ionicons", "7.4.0");
-    await runtimeAt(core, "4.12.2");
-    await runtimeAt(icons, "4.12.2");
+    await packageAt(root, "@ionic/react", "9.1.0");
+    const core = await packageAt(root, "@ionic/core", "9.1.0");
+    const icons = await packageAt(root, "ionicons", "8.1.1");
+    await runtimeAt(core, "4.45.6");
+    await runtimeAt(icons, "4.45.6");
     await run({ root, core, icons });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -42,14 +42,14 @@ async function fixture(run) {
 test("verifies the nested runtimes actually resolved by Ionic and Ionicons", () =>
   fixture(async ({ root }) => {
     assert.deepEqual(await verifyInstalledIonicRuntime(root), [
-      { consumer: "Ionic", runtimeVersion: "4.12.2" },
-      { consumer: "Ionicons", runtimeVersion: "4.12.2" },
+      { consumer: "Ionic", runtimeVersion: "4.45.6" },
+      { consumer: "Ionicons", runtimeVersion: "4.45.6" },
     ]);
   }));
 
 test("rejects an incompatible nested runtime even when the root runtime is compatible", () =>
   fixture(async ({ root, core }) => {
-    await runtimeAt(root, "4.12.2");
+    await runtimeAt(root, "4.45.6");
     await runtimeAt(core, "4.43.0");
     await assert.rejects(
       verifyInstalledIonicRuntime(root),
@@ -72,9 +72,9 @@ test("follows a linked Ionic package to its real dependency context", () =>
     await mkdir(linkedCore);
     await writeFile(
       join(linkedCore, "package.json"),
-      JSON.stringify({ name: "@ionic/core", version: "7.8.6" }),
+      JSON.stringify({ name: "@ionic/core", version: "9.1.0" }),
     );
-    await runtimeAt(root, "4.12.2");
+    await runtimeAt(root, "4.45.6");
     await runtimeAt(linkedCore, "4.43.0");
     await rm(core, { recursive: true, force: true });
     await symlink(linkedCore, core, "dir");

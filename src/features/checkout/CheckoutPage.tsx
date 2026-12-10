@@ -24,7 +24,7 @@ import {
   IonToolbar,
 } from "@ionic/react";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { apiService } from "@services/api";
 import { storageService } from "@services/storage";
 import { toast } from "@services/toast";
@@ -50,7 +50,7 @@ const responseFieldErrors = (error: unknown): Record<string, string> => {
 
 const CheckoutPage: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const items = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
   const clearCart = useCartStore((state) => state.clearCart);
@@ -91,9 +91,9 @@ const CheckoutPage: React.FC = () => {
 
   useEffect(() => {
     if (items.length === 0 && !leavingCheckout.current) {
-      history.replace(storefrontPath("/cart"));
+      navigate(storefrontPath("/cart"), { replace: true });
     }
-  }, [history, items.length]);
+  }, [navigate, items.length]);
 
   useEffect(() => {
     const address = customer?.addresses?.[0];
@@ -235,7 +235,7 @@ const CheckoutPage: React.FC = () => {
         leavingCheckout.current = true;
         await clearCart(true);
         toast.success(response.message || t("order_placed_successfully"));
-        history.replace(storefrontPath(`/order/${response.data.id}`));
+        navigate(storefrontPath(`/order/${response.data.id}`), { replace: true });
       } catch (cause) {
         if (mounted.current) setErrors(responseFieldErrors(cause));
       } finally {
@@ -273,19 +273,9 @@ const CheckoutPage: React.FC = () => {
                       setName(String(e.detail.value ?? ""));
                       clearField("name");
                     }}
-                    aria-invalid={!!errors["name"]}
-                    aria-describedby={
-                      errors["name"] ? "checkout-name-error" : undefined
-                    }
+                    className={errors["name"] ? "ion-invalid ion-touched" : undefined}
+                    errorText={errors["name"]}
                   />
-                  {errors["name"] && (
-                    <small
-                      id="checkout-name-error"
-                      className="checkout-field-error"
-                    >
-                      {errors["name"]}
-                    </small>
-                  )}
                 </div>
               </IonItem>
               <IonItem>
@@ -301,19 +291,9 @@ const CheckoutPage: React.FC = () => {
                       setPhone(String(e.detail.value ?? ""));
                       clearField("phone");
                     }}
-                    aria-invalid={!!errors["phone"]}
-                    aria-describedby={
-                      errors["phone"] ? "checkout-phone-error" : undefined
-                    }
+                    className={errors["phone"] ? "ion-invalid ion-touched" : undefined}
+                    errorText={errors["phone"]}
                   />
-                  {errors["phone"] && (
-                    <small
-                      id="checkout-phone-error"
-                      className="checkout-field-error"
-                    >
-                      {errors["phone"]}
-                    </small>
-                  )}
                 </div>
               </IonItem>
               {!isAuthenticated && otpRequested && (
@@ -330,19 +310,9 @@ const CheckoutPage: React.FC = () => {
                         setOtp(String(e.detail.value ?? ""));
                         clearField("otp");
                       }}
-                      aria-invalid={!!errors["otp"]}
-                      aria-describedby={
-                        errors["otp"] ? "checkout-otp-error" : undefined
-                      }
+                      className={errors["otp"] ? "ion-invalid ion-touched" : undefined}
+                      errorText={errors["otp"]}
                     />
-                    {errors["otp"] && (
-                      <small
-                        id="checkout-otp-error"
-                        className="checkout-field-error"
-                      >
-                        {errors["otp"]}
-                      </small>
-                    )}
                   </div>
                 </IonItem>
               )}
@@ -395,21 +365,9 @@ const CheckoutPage: React.FC = () => {
                         setAddressLine1(String(e.detail.value ?? ""));
                         clearField("address.address_line1");
                       }}
-                      aria-invalid={!!errors["address.address_line1"]}
-                      aria-describedby={
-                        errors["address.address_line1"]
-                          ? "checkout-addressLine1-error"
-                          : undefined
-                      }
+                      className={errors["address.address_line1"] ? "ion-invalid ion-touched" : undefined}
+                      errorText={errors["address.address_line1"]}
                     />
-                    {errors["address.address_line1"] && (
-                      <small
-                        id="checkout-addressLine1-error"
-                        className="checkout-field-error"
-                      >
-                        {errors["address.address_line1"]}
-                      </small>
-                    )}
                   </div>
                 </IonItem>
                 <IonItem>
@@ -422,21 +380,9 @@ const CheckoutPage: React.FC = () => {
                         setAddressLine2(String(e.detail.value ?? ""));
                         clearField("address.address_line2");
                       }}
-                      aria-invalid={!!errors["address.address_line2"]}
-                      aria-describedby={
-                        errors["address.address_line2"]
-                          ? "checkout-addressLine2-error"
-                          : undefined
-                      }
+                      className={errors["address.address_line2"] ? "ion-invalid ion-touched" : undefined}
+                      errorText={errors["address.address_line2"]}
                     />
-                    {errors["address.address_line2"] && (
-                      <small
-                        id="checkout-addressLine2-error"
-                        className="checkout-field-error"
-                      >
-                        {errors["address.address_line2"]}
-                      </small>
-                    )}
                   </div>
                 </IonItem>
                 <IonItem>
@@ -449,21 +395,9 @@ const CheckoutPage: React.FC = () => {
                         setLandmark(String(e.detail.value ?? ""));
                         clearField("address.landmark");
                       }}
-                      aria-invalid={!!errors["address.landmark"]}
-                      aria-describedby={
-                        errors["address.landmark"]
-                          ? "checkout-landmark-error"
-                          : undefined
-                      }
+                      className={errors["address.landmark"] ? "ion-invalid ion-touched" : undefined}
+                      errorText={errors["address.landmark"]}
                     />
-                    {errors["address.landmark"] && (
-                      <small
-                        id="checkout-landmark-error"
-                        className="checkout-field-error"
-                      >
-                        {errors["address.landmark"]}
-                      </small>
-                    )}
                   </div>
                 </IonItem>
                 <IonItem>
@@ -476,21 +410,9 @@ const CheckoutPage: React.FC = () => {
                         setCity(String(e.detail.value ?? ""));
                         clearField("address.city");
                       }}
-                      aria-invalid={!!errors["address.city"]}
-                      aria-describedby={
-                        errors["address.city"]
-                          ? "checkout-city-error"
-                          : undefined
-                      }
+                      className={errors["address.city"] ? "ion-invalid ion-touched" : undefined}
+                      errorText={errors["address.city"]}
                     />
-                    {errors["address.city"] && (
-                      <small
-                        id="checkout-city-error"
-                        className="checkout-field-error"
-                      >
-                        {errors["address.city"]}
-                      </small>
-                    )}
                   </div>
                 </IonItem>
                 <IonItem>
@@ -505,21 +427,9 @@ const CheckoutPage: React.FC = () => {
                         setPostalCode(String(e.detail.value ?? ""));
                         clearField("address.postal_code");
                       }}
-                      aria-invalid={!!errors["address.postal_code"]}
-                      aria-describedby={
-                        errors["address.postal_code"]
-                          ? "checkout-postalCode-error"
-                          : undefined
-                      }
+                      className={errors["address.postal_code"] ? "ion-invalid ion-touched" : undefined}
+                      errorText={errors["address.postal_code"]}
                     />
-                    {errors["address.postal_code"] && (
-                      <small
-                        id="checkout-postalCode-error"
-                        className="checkout-field-error"
-                      >
-                        {errors["address.postal_code"]}
-                      </small>
-                    )}
                   </div>
                 </IonItem>
                 <IonItem>
@@ -543,19 +453,9 @@ const CheckoutPage: React.FC = () => {
                     setNote(String(e.detail.value ?? ""));
                     clearField("customer_note");
                   }}
-                  aria-invalid={!!errors["customer_note"]}
-                  aria-describedby={
-                    errors["customer_note"] ? "checkout-note-error" : undefined
-                  }
+                  className={errors["customer_note"] ? "ion-invalid ion-touched" : undefined}
+                  errorText={errors["customer_note"]}
                 />
-                {errors["customer_note"] && (
-                  <small
-                    id="checkout-note-error"
-                    className="checkout-field-error"
-                  >
-                    {errors["customer_note"]}
-                  </small>
-                )}
               </div>
             </IonItem>
           </IonCardContent>

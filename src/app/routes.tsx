@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from "react";
-import { Route, Redirect, Switch } from "react-router-dom";
-import { IonSpinner } from "@ionic/react";
+import { Route, Navigate } from "react-router-dom";
+import { IonRouterOutlet, IonSpinner } from "@ionic/react";
 import { useTranslation } from "react-i18next";
 
 const StorefrontEntryPage = lazy(
@@ -26,11 +26,11 @@ const AppRoutes: React.FC = () => {
 
   return (
     <Suspense fallback={loading}>
-      <Switch>
-        <Route path="/shop/:slug" component={StorefrontEntryPage} />
-        <Route exact path="/" component={StorefrontLandingPage} />
-        <Redirect to="/" />
-      </Switch>
+      <IonRouterOutlet>
+        <Route path="/shop/:slug/*" element={<StorefrontEntryPage />} />
+        <Route path="/" element={<StorefrontLandingPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </IonRouterOutlet>
     </Suspense>
   );
 };

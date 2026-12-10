@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { IonContent, IonPage, IonSpinner } from "@ionic/react";
-import { useHistory, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { apiService } from "@services/api";
 import { storageService } from "@services/storage";
 import { useAuthStore } from "@store/auth.store";
@@ -14,12 +14,10 @@ import { useTranslation } from "react-i18next";
 import TabsLayout from "@features/layout/TabsLayout";
 
 const StorefrontEntryPage: React.FC = () => {
-  const { slug } = useParams<{ slug: string }>();
-  const history = useHistory();
+  const { slug = "" } = useParams<"slug">();
   const logout = useAuthStore((state) => state.logout);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const clearCart = useCartStore((state) => state.clearCart);
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const { t } = useTranslation();
 
@@ -27,7 +25,7 @@ const StorefrontEntryPage: React.FC = () => {
     let active = true;
     const bootstrap = async () => {
       setReady(false);
-      setError("");
+      setFailed(false);
       try {
         const response = await apiService.resolveStorefront(
           normalizeShopSlug(slug),
@@ -40,7 +38,7 @@ const StorefrontEntryPage: React.FC = () => {
         );
         if (
           shouldResetCustomerSession(
-            isAuthenticated,
+            useAuthStore.getState().isAuthenticated,
             previous?.tenantId,
             response.data.tenantId,
           )
@@ -55,23 +53,15 @@ const StorefrontEntryPage: React.FC = () => {
           response.data.brandColor,
         );
         setReady(true);
-        if (
-          history.location.pathname === `/shop/${slug}` ||
-          history.location.pathname === `/shop/${slug}/`
-        ) {
-          history.replace(
-            `/shop/${encodeURIComponent(response.data.slug)}/home`,
-          );
-        }
       } catch {
-        if (active) setError(t("storefront_unavailable_message"));
+        if (active) setFailed(true);
       }
     };
     void bootstrap();
     return () => {
       active = false;
     };
-  }, [clearCart, history, isAuthenticated, logout, slug, t]);
+  }, [clearCart, logout, slug]);
 
   if (ready) return <TabsLayout />;
 
@@ -86,10 +76,10 @@ const StorefrontEntryPage: React.FC = () => {
             textAlign: "center",
           }}
         >
-          {error ? (
+          {failed ? (
             <div>
               <h1>{t("storefront_unavailable")}</h1>
-              <p>{error}</p>
+              <p>{t("storefront_unavailable_message")}</p>
             </div>
           ) : (
             <div>

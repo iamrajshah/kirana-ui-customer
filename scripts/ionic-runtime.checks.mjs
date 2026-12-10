@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const compatibleStencilVersion = "4.12.2";
+const compatibleStencilVersion = "4.45.6";
 
-test("pins the Stencil runtime compiled for Ionic 7", async () => {
+test("pins the Stencil runtime compiled for Ionic 9", async () => {
   const packageJson = JSON.parse(await readFile("package.json", "utf8"));
   assert.equal(
     packageJson.overrides?.["@stencil/core"],

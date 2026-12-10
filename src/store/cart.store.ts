@@ -46,22 +46,22 @@ export const useCartStore = create<CartState>((set, get) => {
       const items = get().items;
       const existingItem = items.find((i) => i.variant_id === item.variant_id);
 
+      const nextQuantity = capToKnownStock(
+        (existingItem?.quantity ?? 0) + quantity,
+        item.max_quantity,
+      );
+      const line = { ...item, quantity: nextQuantity };
       let newItems: CartItem[];
-      if (existingItem) {
-        // Update quantity
-        const newQty = capToKnownStock(
-          existingItem.quantity + quantity,
-          item.max_quantity,
+      if (nextQuantity <= 0) {
+        newItems = items.filter(
+          (entry) => entry.variant_id !== item.variant_id,
         );
-        newItems = items.map((i) =>
-          i.variant_id === item.variant_id ? { ...i, quantity: newQty } : i,
+      } else if (existingItem) {
+        newItems = items.map((entry) =>
+          entry.variant_id === item.variant_id ? line : entry,
         );
       } else {
-        // Add new item
-        newItems = [
-          ...items,
-          { ...item, quantity: capToKnownStock(quantity, item.max_quantity) },
-        ];
+        newItems = [...items, line];
       }
 
       // Update UI immediately (optimistic update)

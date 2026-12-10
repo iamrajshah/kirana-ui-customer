@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { IonButton } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { storefrontPath } from '@features/storefront/storefrontPath';
 import { apiService } from '@services/api';
 import { storageService } from '@services/storage';
@@ -16,7 +16,7 @@ export function BasketReview({ entries, label, openCart = false }: {
   openCart?: boolean;
 }) {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const add = useCartStore((state) => state.addReviewedItems);
   const [rows, setRows] = useState<Awaited<ReturnType<typeof reviewBasket>>>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -60,7 +60,7 @@ export function BasketReview({ entries, label, openCart = false }: {
       add(rows.flatMap(({ item }, index) => item && selected.has(index) ? [item] : []));
       setRows([]);
       setDone(true);
-      if (openCart) history.push(storefrontPath('/cart'));
+      if (openCart) navigate(storefrontPath('/cart'));
     } catch {
       setError(true);
     } finally {

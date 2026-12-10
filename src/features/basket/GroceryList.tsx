@@ -47,9 +47,9 @@ export function GroceryList() {
 
   async function search() {
     if (!current || busy || !shop) return;
-    const quantityPrefix = /^(\d{1,3})\s*[x×]\s+(.+)$/i.exec(current);
+    const quantityPrefix = /^(\d{1,3})\s*[x×]\s+/i.exec(current);
     const quantity = quantityPrefix ? Number(quantityPrefix[1]) : 1;
-    const term = (quantityPrefix?.[2] ?? current).slice(0, 100);
+    const term = current.slice(quantityPrefix?.[0].length ?? 0).slice(0, 100);
     setMatches([]);
     setBusy(true);
     setError(false);

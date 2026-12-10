@@ -9,7 +9,7 @@ import {
   RefresherEventDetail,
 } from "@ionic/react";
 import { useTranslation } from "react-i18next";
-import { useHistory, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { apiService } from "@services/api";
 import ProductCard from "@components/ProductCard";
 import EmptyState from "@components/EmptyState";
@@ -50,7 +50,7 @@ const OfferImage: React.FC<{ source?: string; alt: string }> = ({
 
 const HomePage: React.FC = () => {
   const { t } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -60,13 +60,15 @@ const HomePage: React.FC = () => {
   const [offers, setOffers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [offersOnly, setOffersOnly] = useState(false);
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [nextOffset, setNextOffset] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const pageRequest = useRef<number | null>(null);
   const searchSequenceRef = useRef(0);
   const storefront = storageService.getStorefront();
 
   useEffect(() => {
-    loadCategories();
-    loadOffers();
+    void loadCategories();
+    void loadOffers();
   }, []);
 
   const loadOffers = async () => {
@@ -79,22 +81,24 @@ const HomePage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (searchTimerRef.current) {
-      clearTimeout(searchTimerRef.current);
-      searchTimerRef.current = null;
-    }
-    const sequence = searchSequenceRef.current + 1;
-    searchSequenceRef.current = sequence;
-    void loadProducts(sequence);
-  }, [selectedCategory]);
-
-  useEffect(
-    () => () => {
-      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    const sequence = ++searchSequenceRef.current;
+    pageRequest.current = null;
+    setLoading(true);
+    setLoadingMore(false);
+    setNextOffset(null);
+    setProducts([]);
+    const timer = window.setTimeout(
+      () => {
+        if (sequence === searchSequenceRef.current)
+          void loadProducts(sequence, 0);
+      },
+      searchQuery.trim() ? 350 : 0,
+    );
+    return () => {
+      window.clearTimeout(timer);
       searchSequenceRef.current += 1;
-    },
-    [],
-  );
+    };
+  }, [selectedCategory, searchQuery]);
 
   const loadCategories = async () => {
     try {
@@ -108,75 +112,62 @@ const HomePage: React.FC = () => {
     }
   };
 
-  const loadProducts = async (sequence = searchSequenceRef.current) => {
-    setLoading(true);
+  const loadProducts = async (sequence: number, offset: number) => {
+    if (pageRequest.current === sequence) return;
+    pageRequest.current = sequence;
+    if (offset > 0) setLoadingMore(true);
     try {
-      const params: any = {};
-      if (selectedCategory !== "all") {
-        params.category_id = selectedCategory;
+      const response = await apiService.getProducts({
+        category_id: selectedCategory === "all" ? undefined : selectedCategory,
+        search: searchQuery.trim() || undefined,
+        skip: offset,
+        take: 50,
+      });
+      if (sequence !== searchSequenceRef.current) return;
+      if (!response.success || !Array.isArray(response.data?.products)) {
+        throw new Error("Invalid catalogue response");
       }
-
-      const response = await apiService.getProducts(params);
-      if (
-        sequence === searchSequenceRef.current &&
-        response.success &&
-        response.data.products
-      ) {
-        setProducts(response.data.products);
-      }
+      const page: typeof products = response.data.products;
+      setProducts((previous) => {
+        const byId = new Map(
+          (offset ? previous : []).map((item) => [item.id, item]),
+        );
+        for (const item of page) byId.set(item.id, item);
+        return Array.from(byId.values());
+      });
+      const consumed = offset + page.length;
+      setNextOffset(
+        page.length > 0 && consumed < response.data.pagination?.total
+          ? consumed
+          : null,
+      );
     } catch (error) {
-      console.error("Failed to load products:", error);
       if (sequence === searchSequenceRef.current) {
+        console.error("Failed to load products:", error);
         toast.error(t("load_products_failed"));
       }
     } finally {
-      if (sequence === searchSequenceRef.current) setLoading(false);
-    }
-  };
-
-  const runSearch = async (query: string, sequence: number) => {
-    if (!query.trim()) {
-      await loadProducts(sequence);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const response = await apiService.searchProducts(query);
-      if (
-        sequence === searchSequenceRef.current &&
-        response.success &&
-        response.data.products
-      ) {
-        setProducts(response.data.products);
-      }
-    } catch (error) {
-      console.error("Search failed:", error);
       if (sequence === searchSequenceRef.current) {
-        toast.error(t("search_failed"));
+        pageRequest.current = null;
+        setLoading(false);
+        setLoadingMore(false);
       }
-    } finally {
-      if (sequence === searchSequenceRef.current) setLoading(false);
     }
-  };
-
-  const handleSearch = (query: string) => {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    const sequence = searchSequenceRef.current + 1;
-    searchSequenceRef.current = sequence;
-    searchTimerRef.current = setTimeout(() => {
-      searchTimerRef.current = null;
-      void runSearch(query, sequence);
-    }, 500);
   };
 
   const handleRefresh = async (event: CustomEvent<RefresherEventDetail>) => {
-    const sequence = searchSequenceRef.current + 1;
-    searchSequenceRef.current = sequence;
-    await loadCategories();
-    await loadOffers();
-    await loadProducts(sequence);
-    event.detail.complete();
+    const sequence = ++searchSequenceRef.current;
+    setNextOffset(null);
+    setLoading(true);
+    try {
+      await Promise.all([
+        loadCategories(),
+        loadOffers(),
+        loadProducts(sequence, 0),
+      ]);
+    } finally {
+      event.detail.complete();
+    }
   };
 
   useEffect(() => {
@@ -190,7 +181,7 @@ const HomePage: React.FC = () => {
   }, [loading, location.hash]);
 
   const handleProductClick = (productId: string) => {
-    history.push(storefrontPath(`/product/${productId}`));
+    navigate(storefrontPath(`/product/${productId}`));
   };
 
   const discountedProducts = products.filter((product) =>
@@ -219,11 +210,7 @@ const HomePage: React.FC = () => {
             <IonSearchbar
               className="bazaar-search"
               value={searchQuery}
-              onIonChange={(event) => {
-                const value = event.detail.value || "";
-                setSearchQuery(value);
-                handleSearch(value);
-              }}
+              onIonInput={(event) => setSearchQuery(event.detail.value || "")}
               placeholder={t("search_products")}
             />
           </section>
@@ -407,6 +394,18 @@ const HomePage: React.FC = () => {
                 ))}
               </div>
             </section>
+          )}
+          {!loading && nextOffset !== null && (
+            <button
+              type="button"
+              className="storefront-hero__action"
+              disabled={loadingMore}
+              onClick={() =>
+                void loadProducts(searchSequenceRef.current, nextOffset)
+              }
+            >
+              {t("load_more_products")}
+            </button>
           )}
         </div>
       </IonContent>

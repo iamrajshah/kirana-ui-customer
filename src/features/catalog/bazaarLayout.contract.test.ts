@@ -30,7 +30,7 @@ describe("Modern Bazaar responsive layout", () => {
     const home = read("./HomePage.tsx");
 
     expect(home).toContain(
-      "history.push(storefrontPath(`/product/${productId}`))",
+      "navigate(storefrontPath(`/product/${productId}`))",
     );
     expect(home).toContain("handleProductClick(String(offer.product_id))");
     expect(home).toContain("onProductClick={handleProductClick}");
